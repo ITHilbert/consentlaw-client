@@ -169,6 +169,33 @@ CONSENTLAW_BANNER_ENABLED=false
 **Hinweis:** Die Schaltfläche nutzt einen Inline-Klick-Handler. Bei einer Content-Security-Policy
 ohne `unsafe-inline` wirkt er nicht.
 
+#### Abstand des schwebenden Knopfs „Cookie-Einstellungen“
+
+`banner.js` zeigt nach der Entscheidung einen schwebenden Knopf (`#cs-open-settings`), der den
+Banner erneut öffnet. Seinen Abstand zum Fensterrand liest `banner.js` aus zwei CSS-Variablen, die
+du am Host `consentlaw-banner` setzt:
+
+| Variable | Bedeutung | Standard |
+|---|---|---|
+| `--cl-button-unten` | Abstand vom unteren Rand | `16px` |
+| `--cl-button-links` | Abstand vom linken Rand | `16px` |
+
+Hat die Seite unten eine feste Leiste, würde der Knopf sie verdecken. Beispiel für Websites mit
+`<x-kit::kontakt-leiste />` (laravel-kit, 60 px hoch, nur auf Mobilgeräten sichtbar): Der Knopf
+rückt darüber, inklusive Sicherheitsabstand für Geräte mit Home-Indikator.
+
+```css
+@media (max-width: 767px) {
+    consentlaw-banner {
+        --cl-button-unten: calc(76px + env(safe-area-inset-bottom));
+    }
+}
+```
+
+76 px sind die Höhe der Leiste (60 px) plus der Standardabstand (16 px). Bei einer anderen Leistenhöhe
+den Wert anpassen. Die Variablen wirken erst mit einem `banner.js`-Stand von consentLaw, der sie liest
+(consentLaw #2112, ab dem nächsten consentLaw-Release); vorher bleibt der Standard.
+
 ## Caching & Ausfallsicherheit
 
 Ein Impressum darf nie von der Seite verschwinden, nur weil ein API-Aufruf
