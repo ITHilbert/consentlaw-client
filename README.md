@@ -466,6 +466,40 @@ ein `<br>` vor dem Zeilenende ergeben ebenfalls genau **ein** `<br />`. Das gilt
 Ausgabestellen (Dokumente, Job-Beschreibungen, JSON-LD). Inhalte mit `format: html`
 sind nicht betroffen.
 
+## E-Mail-Adressen verschleiern
+
+Optional laufen Rechtstexte durch den E-Mail-Schutz von
+`ithilbert/laravel-kit`: E-Mail-Adressen (Klartext und
+`mailto:`-Links) stehen dann nicht mehr im ausgelieferten HTML, ein Skript im Browser
+macht daraus wieder klickbare mailto-Links. Das wirkt in `<x-consentlaw::document>`
+(und damit in allen Kurzformen wie `<x-consentlaw::impressum />`) und auf der
+Paket-Seite der Rechtstexte – nicht in Jobs und Banner.
+
+```dotenv
+CONSENTLAW_MAIL_SCHUTZ=true
+```
+
+```php
+// config/consentlaw.php
+'mail_schutz' => [
+    'aktiv' => (bool) env('CONSENTLAW_MAIL_SCHUTZ', false),
+    'klasse' => 'ITHilbert\\LaravelKit\\Kit\\MailSchutz',
+],
+```
+
+Voraussetzungen:
+
+- `ithilbert/laravel-kit` ab **1.17** ist installiert (`composer require ithilbert/laravel-kit:^1.17`).
+  Das Paket ist keine harte Abhängigkeit: Fehlt die Klasse aus `klasse` oder hat sie keine
+  statische Methode `html`, bleibt die Ausgabe unverändert, ohne Fehler.
+- Im Layout des Projekts steht `<x-kit::mail-schutz-skript />` – ohne das Skript bleiben die
+  Adressen unsichtbar.
+- Ohne JavaScript führt der Link auf ein Fallback-Ziel: `LARAVELKIT_MAIL_SCHUTZ_FALLBACK_URL`
+  oder, falls nicht gesetzt, die Route `kontakt` (z. B. das Kontaktformular). Gibt es
+  keines von beiden, steht statt des Links ein Hinweis.
+
+Standard ist aus (`CONSENTLAW_MAIL_SCHUTZ=false`); dann ist die Ausgabe exakt wie bisher.
+
 ## Sicherheit der Markdown-Ausgabe
 
 Markdown aus consentLaw wird an **einer** Stelle gerendert
@@ -518,6 +552,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
 ## Changelog
+
+### 1.3.0 (2026-12-12)
+
+- **Neu:** Option `consentlaw.mail_schutz.aktiv` (`CONSENTLAW_MAIL_SCHUTZ`, Standard aus): Das Dokument-HTML in `<x-consentlaw::document>` (alle Kurzformen) und auf der Paket-Seite läuft durch `ITHilbert\LaravelKit\Kit\MailSchutz::html()` (laravel-kit ≥ 1.17, nur `suggest`). Fehlt die Klasse, bleibt die Ausgabe unverändert. Siehe „E-Mail-Adressen verschleiern“.
 
 ### 1.2.2 (2026-11-17)
 

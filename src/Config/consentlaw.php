@@ -143,4 +143,18 @@ return [
     */
     'locale' => env('CONSENTLAW_LOCALE'),
 
+    /*
+    |---------------------------------------------------------------------------
+    | E-Mail-Adressen verschleiern
+    |---------------------------------------------------------------------------
+    | `aktiv` = true schickt das Dokument-HTML (Komponente und Paket-Seite) durch
+    | `klasse::html()` – Standard ist MailSchutz aus laravel-kit (>= 1.17). Das
+    | Layout braucht dann `<x-kit::mail-schutz-skript />`. Fehlt die Klasse oder
+    | hat sie keine statische Methode `html`, bleibt die Ausgabe unverändert.
+    */
+    'mail_schutz' => [
+        'aktiv' => (bool) env('CONSENTLAW_MAIL_SCHUTZ', false),
+        'klasse' => 'ITHilbert\\LaravelKit\\Kit\\MailSchutz',
+    ],
+
 ];
