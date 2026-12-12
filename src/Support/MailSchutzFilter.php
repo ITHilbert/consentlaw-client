@@ -12,6 +12,10 @@ use ReflectionMethod;
  * `consentlaw.mail_schutz.klasse` eine öffentliche statische Methode `html`,
  * läuft das HTML durch sie. Sonst bleibt es unverändert – laravel-kit ist
  * keine harte Abhängigkeit.
+ *
+ * Der Modus aus `consentlaw.mail_schutz.modus` (Standard `sichtbar`, Adresse
+ * ohne JavaScript lesbar; `link` wie 1.3.0) geht als zweites Argument an
+ * `html()`. Kein oder leerer String → `sichtbar`.
  */
 final class MailSchutzFilter
 {
@@ -33,6 +37,12 @@ final class MailSchutzFilter
             return $html;
         }
 
-        return (string) $klasse::html($html);
+        $modus = config('consentlaw.mail_schutz.modus', 'sichtbar');
+
+        if (! is_string($modus) || $modus === '') {
+            $modus = 'sichtbar';
+        }
+
+        return (string) $klasse::html($html, $modus);
     }
 }

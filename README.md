@@ -469,14 +469,15 @@ sind nicht betroffen.
 ## E-Mail-Adressen verschleiern
 
 Optional laufen Rechtstexte durch den E-Mail-Schutz von
-`ithilbert/laravel-kit`: E-Mail-Adressen (Klartext und
-`mailto:`-Links) stehen dann nicht mehr im ausgelieferten HTML, ein Skript im Browser
-macht daraus wieder klickbare mailto-Links. Das wirkt in `<x-consentlaw::document>`
-(und damit in allen Kurzformen wie `<x-consentlaw::impressum />`) und auf der
-Paket-Seite der Rechtstexte – nicht in Jobs und Banner.
+`ithilbert/laravel-kit`: E-Mail-Adressen (Klartext und `mailto:`-Links) stehen dann nicht
+mehr im Klartext im ausgelieferten HTML, ein Skript im Browser macht daraus klickbare
+mailto-Links. Das wirkt in `<x-consentlaw::document>` (und damit in allen Kurzformen wie
+`<x-consentlaw::impressum />`) und auf der Paket-Seite der Rechtstexte – nicht in Jobs und Banner.
 
 ```dotenv
 CONSENTLAW_MAIL_SCHUTZ=true
+# sichtbar (Standard) oder link
+CONSENTLAW_MAIL_SCHUTZ_MODUS=sichtbar
 ```
 
 ```php
@@ -484,19 +485,28 @@ CONSENTLAW_MAIL_SCHUTZ=true
 'mail_schutz' => [
     'aktiv' => (bool) env('CONSENTLAW_MAIL_SCHUTZ', false),
     'klasse' => 'ITHilbert\\LaravelKit\\Kit\\MailSchutz',
+    'modus' => env('CONSENTLAW_MAIL_SCHUTZ_MODUS', 'sichtbar'),
 ],
 ```
 
+Modi (zweites Argument an `klasse::html()`):
+
+- **`sichtbar`** (Standard, ab 1.4.0): Die Adresse steht als HTML-Entities im HTML. Der Browser
+  zeigt sie auch ohne JavaScript als Text an, das Skript macht nur den mailto-Link daraus.
+  Grund: Im Impressum muss die E-Mail-Adresse ohne JavaScript lesbar sein (§ 5 Abs. 1 Nr. 2 DDG);
+  ein Kontaktformular ersetzt sie nicht. Das ist nur ein Teilschutz gegen einfache Crawler.
+  Braucht laravel-kit ab **1.18** (ältere Versionen ignorieren den Modus und verhalten sich wie `link`).
+- **`link`** (wie 1.3.0): Die Adresse steht nur kodiert im HTML und erscheint erst mit JavaScript;
+  ohne JavaScript führt der Link auf ein Fallback-Ziel: `LARAVELKIT_MAIL_SCHUTZ_FALLBACK_URL`
+  oder die Route `kontakt`, sonst steht ein Hinweis da. Für Rechtstexte nicht empfohlen.
+
 Voraussetzungen:
 
-- `ithilbert/laravel-kit` ab **1.17** ist installiert (`composer require ithilbert/laravel-kit:^1.17`).
+- `ithilbert/laravel-kit` ab **1.18** ist installiert (`composer require ithilbert/laravel-kit:^1.18`).
   Das Paket ist keine harte Abhängigkeit: Fehlt die Klasse aus `klasse` oder hat sie keine
   statische Methode `html`, bleibt die Ausgabe unverändert, ohne Fehler.
-- Im Layout des Projekts steht `<x-kit::mail-schutz-skript />` – ohne das Skript bleiben die
-  Adressen unsichtbar.
-- Ohne JavaScript führt der Link auf ein Fallback-Ziel: `LARAVELKIT_MAIL_SCHUTZ_FALLBACK_URL`
-  oder, falls nicht gesetzt, die Route `kontakt` (z. B. das Kontaktformular). Gibt es
-  keines von beiden, steht statt des Links ein Hinweis.
+- Im Layout des Projekts steht `<x-kit::mail-schutz-skript />` – ohne das Skript gibt es keinen
+  klickbaren Link (im Modus `link` auch keine sichtbare Adresse).
 
 Standard ist aus (`CONSENTLAW_MAIL_SCHUTZ=false`); dann ist die Ausgabe exakt wie bisher.
 
@@ -552,6 +562,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
 ## Changelog
+
+### 1.4.0 (2026-12-12)
+
+- **Neu:** `consentlaw.mail_schutz.modus` (`CONSENTLAW_MAIL_SCHUTZ_MODUS`, Standard `sichtbar`) wird an `MailSchutz::html()` gegeben. Mit `sichtbar` (laravel-kit ≥ 1.18) steht die Adresse als HTML-Entities im Rechtstext und ist ohne JavaScript lesbar; das Skript macht nur den Link. **Geändert** für Projekte mit `CONSENTLAW_MAIL_SCHUTZ=true`: kein Link „Kontaktformular“ mehr, die Adresse ist sichtbar. Wer das Verhalten von 1.3.0 will, setzt `CONSENTLAW_MAIL_SCHUTZ_MODUS=link` (#3252).
 
 ### 1.3.0 (2026-12-12)
 

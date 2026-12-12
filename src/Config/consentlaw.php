@@ -151,10 +151,15 @@ return [
     | `klasse::html()` – Standard ist MailSchutz aus laravel-kit (>= 1.17). Das
     | Layout braucht dann `<x-kit::mail-schutz-skript />`. Fehlt die Klasse oder
     | hat sie keine statische Methode `html`, bleibt die Ausgabe unverändert.
+    | `modus` geht als zweites Argument an `klasse::html()`:
+    |   sichtbar = Adresse als HTML-Entities, ohne JavaScript lesbar (Impressum,
+    |              § 5 DDG); braucht laravel-kit >= 1.18
+    |   link     = Adresse nur über das Skript sichtbar (wie 1.3.0)
     */
     'mail_schutz' => [
         'aktiv' => (bool) env('CONSENTLAW_MAIL_SCHUTZ', false),
         'klasse' => 'ITHilbert\\LaravelKit\\Kit\\MailSchutz',
+        'modus' => env('CONSENTLAW_MAIL_SCHUTZ_MODUS', 'sichtbar'),
     ],
 
 ];
