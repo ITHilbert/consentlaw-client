@@ -6,6 +6,7 @@ namespace ITHilbert\ConsentLaw\Tests;
 
 use Illuminate\Http\Request as HttpRequest;
 use ITHilbert\LaravelKit\Kit\MailSchutz;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
@@ -23,7 +24,7 @@ final class MailSchutzTest extends AppTestCase
 
     private const MARKDOWN_DOKUMENT = "# Impressum\n\nMuster GmbH, Musterweg 1\n\n"
         ."E-Mail: [info@example.org](mailto:info@example.org)\n\n"
-        ."Oder schreiben Sie an info@example.org.";
+        .'Oder schreiben Sie an info@example.org.';
 
     /** Baut die App mit der Option (vor dem Boot, falls der Provider sie dort liest). */
     private function mitOption(bool $aktiv, string $klasse = MailSchutz::class, bool $routen = false): void
@@ -131,7 +132,7 @@ final class MailSchutzTest extends AppTestCase
     }
 
     // AK2 – Option an: Adresse verschwindet, data-kit-mail da, übriger Inhalt bleibt
-    #[\PHPUnit\Framework\Attributes\DataProvider('formate')]
+    #[DataProvider('formate')]
     public function test_option_an_entfernt_die_adresse_aus_dem_dokument(string $inhalt, string $format): void
     {
         // Gegenprobe: ohne Option steht die Adresse in genau diesem Dokument.
@@ -155,7 +156,7 @@ final class MailSchutzTest extends AppTestCase
     }
 
     // AK3 – Filterklasse fehlt oder taugt nicht: Ausgabe wie AK1, kein Fehler
-    #[\PHPUnit\Framework\Attributes\DataProvider('untauglicheKlassen')]
+    #[DataProvider('untauglicheKlassen')]
     public function test_untaugliche_filterklasse_laesst_die_ausgabe_unveraendert(string $klasse): void
     {
         $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
