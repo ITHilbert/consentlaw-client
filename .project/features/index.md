@@ -1,5 +1,4 @@
 ## In Arbeit
-- [mail-schutz](mail-schutz/spec.md) — #3242 Option `CONSENTLAW_MAIL_SCHUTZ`: Rechtstexte über laravel-kit `MailSchutz::html`
 
 ## Geplant
 - `CONSENTLAW_BANNER_ENABLED=off`/`no` lassen den Banner an (`env()` wandelt nur `false`/`(false)`); ggf. per `filter_var(…, FILTER_VALIDATE_BOOL)` (Review banner-komponente)
@@ -9,6 +8,7 @@
 - `cookie-einstellungen`: Klick-Handler steht inline im `onclick` → bei strenger CSP ohne `unsafe-inline` wirkungslos. Ausweg: Datenattribut + Listener in `banner.js` (consentLaw). it-hilbert.com hat keine CSP (2026-10-26).
 
 ## Fertig
+- [mail-schutz](mail-schutz/spec.md) — #3242 Option `CONSENTLAW_MAIL_SCHUTZ`: Rechtstexte über laravel-kit `MailSchutz::html` — gemergt 2026-12-12 (1.3.0)
 - [jobs-standardtext](jobs-standardtext/plan.md) — #1008 `<x-consentlaw::jobs />`: Standardtext und optionaler Initiativ-Satz ohne Stelle und ohne Slot (2026-11-09, 1.2.0)
 - [review-reste](review-reste/plan.md) — `Document::contentHtml()` als einzige Stelle für Rechtstexte, Paket-Jobs-Seite ruft Stellen einmal ab, README `:with-schema="false"` (2026-10-27)
 - [banner-komponente](banner-komponente/plan.md) — `<x-consentlaw::banner />`, Link `<x-consentlaw::cookie-einstellungen />`, Schalter `CONSENTLAW_BANNER_ENABLED`; `banner.js` bleibt bei consentLaw (2026-10-26)

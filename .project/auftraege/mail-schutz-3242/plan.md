@@ -1,5 +1,5 @@
 # Plan mail-schutz (#3242)
-Stand: Spec-Commit, nächster Schritt T1 test-writer
+Stand: fertig, gemergt cbb67a5 (ABSCHLUSS: OK, 893 Tests grün), Tag 1.3.0
 Spec: .project/features/mail-schutz/spec.md (AK1–AK5) — selbst freigegeben (automode 2026-12-12)
 Bestehende Tests: tests/DocumentFormatTest.php, tests/MarkdownAusgabeTest.php, tests/KernablaufTest.php
 
@@ -9,6 +9,6 @@ a) Alle Webprojekte (Auftrag Joerg #3229, Folge-Tasks #3233–#3238). b) Nein, O
 Entscheidung: als Option mit sicherem Standard bauen, Minor 1.3.0.
 
 ## Aufgaben
-- [ ] T1 (AK1–AK4) test-writer — Tests: tests/MailSchutzTest.php
-- [ ] T2 (AK1–AK5) [pro] Filter, Config, README, composer suggest
-- [ ] T3 NACHWEIS
+- [x] T1 (AK1–AK4) test-writer — Tests: tests/MailSchutzTest.php
+- [x] T2 (AK1–AK5) [pro] Filter, Config, README, composer suggest
+- [x] T3 NACHWEIS
