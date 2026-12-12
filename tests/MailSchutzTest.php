@@ -13,6 +13,8 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  * Spec mail-schutz (#3242): Mit `consentlaw.mail_schutz.aktiv` läuft das Dokument-HTML
  * durch die Filterklasse aus `consentlaw.mail_schutz.klasse` (Standard laravel-kit MailSchutz).
  * Standard aus; fehlt die Klasse, bleibt die Ausgabe unverändert.
+ * Erweiterung #3252 (AK6, AK7): `consentlaw.mail_schutz.modus` (Standard `sichtbar`) geht als
+ * zweites Argument an `klasse::html()`; `link` ergibt das Verhalten von 1.3.0.
  */
 final class MailSchutzTest extends AppTestCase
 {
@@ -27,9 +29,13 @@ final class MailSchutzTest extends AppTestCase
         .'Oder schreiben Sie an info@example.org.';
 
     /** Baut die App mit der Option (vor dem Boot, falls der Provider sie dort liest). */
-    private function mitOption(bool $aktiv, string $klasse = MailSchutz::class, bool $routen = false): void
+    private function mitOption(bool $aktiv, string $klasse = MailSchutz::class, bool $routen = false, ?string $modus = null): void
     {
         $konfig = ['mail_schutz' => ['aktiv' => $aktiv, 'klasse' => $klasse]];
+
+        if ($modus !== null) {
+            $konfig['mail_schutz']['modus'] = $modus;
+        }
 
         if ($routen) {
             // mergeConfigFrom mischt flach: Teil-Arrays vollständig angeben.
@@ -85,6 +91,30 @@ final class MailSchutzTest extends AppTestCase
         $this->assertStringContainsString('Oder schreiben Sie an', $html);
     }
 
+    /** AK6: Adresse ohne JavaScript lesbar (Entities), aber nicht im Rohtext, kein mailto, kein Fallback-Link. */
+    private function pruefeSichtbar(string $html): void
+    {
+        $this->assertStringNotContainsString(self::ADRESSE, $html, 'Adresse steht im Klartext.');
+        $this->assertStringNotContainsString('mailto:', $html);
+        $this->assertStringContainsString('data-kit-mail', $html);
+        $this->assertStringContainsString(
+            self::ADRESSE,
+            html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            'Adresse ist ohne JavaScript nicht lesbar.',
+        );
+        $this->assertStringNotContainsString(self::FALLBACK_URL, $html, 'Fallback-Link (Kontaktformular) im Modus sichtbar.');
+        $this->assertStringContainsString('<h1>Impressum</h1>', $html);
+        $this->assertStringContainsString('Oder schreiben Sie an', $html);
+    }
+
+    private const FALLBACK_URL = 'https://example.org/kontaktformular-fallback';
+
+    /** Fallback-Ziel von laravel-kit setzen: im Modus link entsteht daraus der Link „Kontaktformular“. */
+    private function mitFallbackUrl(): void
+    {
+        config()->set('laravelkit.mail_schutz.fallback_url', self::FALLBACK_URL);
+    }
+
     // AK1 – Option nicht gesetzt: Ausgabe wie bisher
     public function test_ohne_option_bleiben_adresse_und_mailto_unveraendert(): void
     {
@@ -114,6 +144,8 @@ final class MailSchutzTest extends AppTestCase
     public function test_env_schaltet_die_option_ein(): void
     {
         $this->setzeUmgebung('CONSENTLAW_MAIL_SCHUTZ', 'true');
+        // #3252: ausdrücklich Modus link (1.3.0-Verhalten); Standard sichtbar prüft AK6.
+        $this->setzeUmgebung('CONSENTLAW_MAIL_SCHUTZ_MODUS', 'link');
         $this->appNeuBauen('testing');
         $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
 
@@ -139,7 +171,8 @@ final class MailSchutzTest extends AppTestCase
         $this->api(['*' => $this->dokumentPayload($inhalt, $format)]);
         $this->pruefeUngeschuetzt($this->rendere('<x-consentlaw::impressum />'));
 
-        $this->mitOption(true);
+        // #3252: AK2 gilt für Modus link (AK7 „mit link wie 1.3.0“).
+        $this->mitOption(true, modus: 'link');
         $this->api(['*' => $this->dokumentPayload($inhalt, $format)]);
 
         $this->pruefeGeschuetzt($this->rendere('<x-consentlaw::impressum />'));
@@ -173,7 +206,7 @@ final class MailSchutzTest extends AppTestCase
     // AK4 – Komponente <x-consentlaw::document> direkt (alle Kurzformen laufen darüber)
     public function test_option_wirkt_in_der_dokument_komponente(): void
     {
-        $this->mitOption(true);
+        $this->mitOption(true, modus: 'link');
         $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
 
         $this->pruefeGeschuetzt($this->rendere('<x-consentlaw::document type="datenschutz" />'));
@@ -189,12 +222,87 @@ final class MailSchutzTest extends AppTestCase
         $this->assertSame(200, $status);
         $this->pruefeUngeschuetzt($html);
 
-        $this->mitOption(true, routen: true);
+        $this->mitOption(true, routen: true, modus: 'link');
         $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
         [$status, $html] = $this->seite('impressum');
 
         $this->assertSame(200, $status);
         $this->pruefeGeschuetzt($html);
+    }
+
+    // AK6 – Option an, kein Modus angegeben: Adresse sichtbar als Entities, kein mailto, kein Fallback
+    #[DataProvider('formate')]
+    public function test_ohne_modus_ist_die_adresse_sichtbar_ohne_javascript(string $inhalt, string $format): void
+    {
+        $this->mitOption(true);
+        $this->mitFallbackUrl();
+        $this->api(['*' => $this->dokumentPayload($inhalt, $format)]);
+
+        $this->pruefeSichtbar($this->rendere('<x-consentlaw::impressum />'));
+    }
+
+    // AK6/AK7 – Standard aus der Paket-Config (nur Env CONSENTLAW_MAIL_SCHUTZ): Modus sichtbar
+    public function test_standardmodus_der_paket_config_ist_sichtbar(): void
+    {
+        $this->setzeUmgebung('CONSENTLAW_MAIL_SCHUTZ', 'true');
+        $this->appNeuBauen('testing');
+        $this->mitFallbackUrl();
+        $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
+
+        $this->assertSame('sichtbar', config('consentlaw.mail_schutz.modus'));
+        $this->pruefeSichtbar($this->rendere('<x-consentlaw::impressum />'));
+    }
+
+    // AK7 – Env CONSENTLAW_MAIL_SCHUTZ_MODUS=link: Ausgabe wie 1.3.0 inkl. Fallback-Link
+    public function test_env_modus_link_ergibt_das_verhalten_von_1_3_0(): void
+    {
+        $this->setzeUmgebung('CONSENTLAW_MAIL_SCHUTZ', 'true');
+        $this->setzeUmgebung('CONSENTLAW_MAIL_SCHUTZ_MODUS', 'link');
+        $this->appNeuBauen('testing');
+        $this->mitFallbackUrl();
+        $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
+
+        $html = $this->rendere('<x-consentlaw::impressum />');
+
+        $this->assertSame('link', config('consentlaw.mail_schutz.modus'));
+        $this->pruefeGeschuetzt($html);
+        // Gegenprobe zu AK6: im Modus link steht der Fallback-Link (Kontaktformular) da.
+        $this->assertStringContainsString('href="'.self::FALLBACK_URL.'"', $html);
+    }
+
+    // AK7 – Modus geht als zweites Argument an klasse::html()
+    public function test_modus_wird_an_die_filterklasse_weitergegeben(): void
+    {
+        $this->mitOption(true, MailSchutzModusSpion::class, modus: 'link');
+        $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
+        $this->assertStringContainsString('[modus:link]', $this->rendere('<x-consentlaw::impressum />'));
+
+        $this->mitOption(true, MailSchutzModusSpion::class, modus: 'sichtbar');
+        $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
+        $this->assertStringContainsString('[modus:sichtbar]', $this->rendere('<x-consentlaw::impressum />'));
+    }
+
+    // AK7 – Option aus: Modus ändert nichts, Ausgabe exakt wie AK1
+    public function test_modus_ohne_option_laesst_die_ausgabe_unveraendert(): void
+    {
+        $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
+        $ohneOption = $this->rendere('<x-consentlaw::impressum />');
+
+        $this->mitOption(false, modus: 'sichtbar');
+        $this->api(['*' => $this->dokumentPayload(self::HTML_DOKUMENT, 'html')]);
+        $html = $this->rendere('<x-consentlaw::impressum />');
+
+        $this->pruefeUngeschuetzt($html);
+        $this->assertSame($ohneOption, $html);
+    }
+}
+
+/** AK7: meldet den empfangenen Modus, ohne das HTML sonst zu verändern. */
+final class MailSchutzModusSpion
+{
+    public static function html(string $html, string $modus = 'ohne'): string
+    {
+        return $html.'[modus:'.$modus.']';
     }
 }
 
