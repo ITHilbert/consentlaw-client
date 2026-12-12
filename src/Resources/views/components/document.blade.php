@@ -31,7 +31,7 @@
             </p>
         @endif
 
-        {!! $document->contentHtml() !!}
+        {!! \ITHilbert\ConsentLaw\Support\MailSchutzFilter::anwenden($document->contentHtml()) !!}
     </div>
 @else
     {{-- Kein Inhalt verfügbar: bewusst leer, damit kein kaputtes Layout entsteht. --}}

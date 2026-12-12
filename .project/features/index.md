@@ -1,4 +1,5 @@
 ## In Arbeit
+- [mail-schutz](mail-schutz/spec.md) — #3242 Option `CONSENTLAW_MAIL_SCHUTZ`: Rechtstexte über laravel-kit `MailSchutz::html`
 
 ## Geplant
 - `CONSENTLAW_BANNER_ENABLED=off`/`no` lassen den Banner an (`env()` wandelt nur `false`/`(false)`); ggf. per `filter_var(…, FILTER_VALIDATE_BOOL)` (Review banner-komponente)

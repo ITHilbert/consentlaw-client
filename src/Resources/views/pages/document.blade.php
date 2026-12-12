@@ -16,6 +16,6 @@
 
 @section('content')
     <article class="consentlaw-page">
-        {!! $document->contentHtml() !!}
+        {!! \ITHilbert\ConsentLaw\Support\MailSchutzFilter::anwenden($document->contentHtml()) !!}
     </article>
 @endsection

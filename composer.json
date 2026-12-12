@@ -39,6 +39,9 @@
         "orchestra/testbench": "^10.0 || ^11.0",
         "phpunit/phpunit": "^11.0 || ^12.0"
     },
+    "suggest": {
+        "ithilbert/laravel-kit": "^1.17 – E-Mail-Adressen in Rechtstexten verschleiern (consentlaw.mail_schutz)"
+    },
     "autoload": {
         "psr-4": {
             "ITHilbert\\ConsentLaw\\": "src/"
