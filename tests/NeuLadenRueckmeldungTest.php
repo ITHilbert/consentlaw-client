@@ -13,6 +13,8 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Blade;
+use ITHilbert\ConsentLaw\Exceptions\MissingTokenException;
+use ITHilbert\ConsentLaw\Support\NeuLadenRueckmeldung;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -708,7 +710,7 @@ final class NeuLadenRueckmeldungTest extends AppTestCase
         $this->bereit();
         $this->konfig('token', '');
 
-        $this->expectException(\ITHilbert\ConsentLaw\Exceptions\MissingTokenException::class);
+        $this->expectException(MissingTokenException::class);
 
         $this->client()->document('impressum');
     }
@@ -765,7 +767,7 @@ final class NeuLadenRueckmeldungTest extends AppTestCase
     private function meldungInSession(string $art, mixed $stand): void
     {
         $store = $this->app['session']->driver();
-        $store->flash(\ITHilbert\ConsentLaw\Support\NeuLadenRueckmeldung::SESSION_KEY, [
+        $store->flash(NeuLadenRueckmeldung::SESSION_KEY, [
             'typ' => 'impressum',
             'locale' => null,
             'art' => $art,
