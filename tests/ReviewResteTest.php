@@ -12,7 +12,7 @@ use Monolog\Level;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
- * Tests zu .project/features/review-reste/spec.md (AK1–AK3, Randfall 1 und 2).
+ * Tests zu .project/specs/features/review-reste.md (AK1–AK3, Randfall 1 und 2).
  */
 final class ReviewResteTest extends AppTestCase
 {

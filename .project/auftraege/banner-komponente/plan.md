@@ -1,6 +1,6 @@
 # Plan: banner-komponente
 
-Spec: [spec.md](spec.md) · Branch: `feature/banner-komponente`
+Spec: [banner.md](../../specs/features/banner.md) · Branch: `feature/banner-komponente`
 
 ## Hinweise
 - Komponenten unter `src/Resources/views/components/` (Namespace `consentlaw`, schon registriert im `ConsentLawServiceProvider`).

@@ -1,6 +1,6 @@
 # Plan: load-command
 
-Spec: [spec.md](spec.md) · Branch: `feature/load-command`
+Spec: [load-command.md](../../specs/features/load-command.md) · Branch: `feature/load-command`
 
 ## Hinweise
 - Klasse `src/Console/ConsentLawReloadCommand.php` → `ConsentLawLoadCommand.php` (Registrierung im Provider mitziehen).

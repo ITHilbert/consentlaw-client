@@ -1,6 +1,6 @@
 # Plan: neu-laden-rueckmeldung
 
-Spec: [spec.md](spec.md) · Branch: `feature/neu-laden-rueckmeldung`
+Spec: [neu-laden/rueckmeldung.md](../../specs/features/neu-laden/rueckmeldung.md) · Branch: `feature/neu-laden-rueckmeldung`
 
 ## Aufgaben
 - [x] T0 TESTS: `test-writer` — Tests je AK1–AK10, Rot-Nachweis (27 rot, AK9 Schutztest grün).

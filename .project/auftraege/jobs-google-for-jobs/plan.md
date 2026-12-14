@@ -1,6 +1,6 @@
 # Plan: jobs-google-for-jobs
 
-Spec: [spec.md](spec.md) · Branch: `feature/jobs-google-for-jobs`
+Spec: [jobs/google-for-jobs.md](../../specs/features/jobs/google-for-jobs.md) · Branch: `feature/jobs-google-for-jobs`
 
 ## Aufgaben
 - [x] T0 TESTS: `test-writer` — 38 neue Tests rot (fehlendes Verhalten), Rest grün. Befund: heutiges JSON-LD kaputt – `@context` im Blade wird als Laravel-Direktive kompiliert (wie it-hilbert `fix-blade-context`) → T2 baut das Schema in PHP.

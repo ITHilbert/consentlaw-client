@@ -1,6 +1,6 @@
 # Plan: review-reste
 
-Spec: [spec.md](spec.md) · Branch: `feature/review-reste`
+Spec: [review-reste.md](../../specs/features/review-reste.md) · Branch: `feature/review-reste`
 
 ## Aufgaben
 - [x] T1 (AK1, AK2, AK3, Randfall 1, Randfall 2) test-writer: Tests schreiben, rot nachweisen — Tests: tests/ReviewResteTest.php

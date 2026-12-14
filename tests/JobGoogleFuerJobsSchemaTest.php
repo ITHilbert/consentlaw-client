@@ -9,7 +9,7 @@ use ITHilbert\ConsentLaw\Data\Job;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * AK2–AK6 aus .project/features/jobs-google-for-jobs/spec.md – JSON-LD der Jobs.
+ * AK2–AK6 aus .project/specs/features/jobs/google-for-jobs.md – JSON-LD der Jobs.
  *
  * Gerendert werden `<x-consentlaw::jobs />` (gefakte API) und `<x-consentlaw::jobs-schema :jobs="$jobs" />`;
  * das JSON-LD wird aus dem HTML gelesen und per json_decode geprüft.

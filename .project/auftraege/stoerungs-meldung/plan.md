@@ -1,6 +1,6 @@
 # Plan: stoerungs-meldung
 
-Spec: [spec.md](spec.md) · Branch: `feature/stoerungs-meldung`
+Spec: [stoerung/mail.md](../../specs/features/stoerung/mail.md) · Branch: `feature/stoerungs-meldung`
 
 ## Hinweise
 - Erkennung: `Support/ContentResolver.php` (`fromFallback`: kein Fallback → AK1, Alter > warnAfter → AK3), `Console/ConsentLawReloadCommand.php` (alle 404 → AK2).

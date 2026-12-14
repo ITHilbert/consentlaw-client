@@ -1,6 +1,6 @@
 # Plan: neu-laden-app-test
 
-Spec: [spec.md](spec.md) · Branch: `feature/neu-laden-app-test`
+Spec: [neu-laden/app-test.md](../../specs/features/neu-laden/app-test.md) · Branch: `feature/neu-laden-app-test`
 
 ## Hinweise
 - `src/Config/consentlaw.php`: `'refresh_button' => env('APP_TEST', false)`; `CONSENTLAW_REFRESH_BUTTON` entfällt.

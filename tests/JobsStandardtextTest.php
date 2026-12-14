@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
- * Tests zu .project/features/jobs-standardtext/spec.md (AK1–AK8, Randfälle).
+ * Tests zu .project/specs/features/jobs/standardtext.md (AK1–AK8, Randfälle).
  *
  * Gerendert wird `<x-consentlaw::jobs …>` gegen die gefakte Jobs-API (AppTestCase),
  * die Paket-Seite `/jobs` über den Router der kleinen Test-App.

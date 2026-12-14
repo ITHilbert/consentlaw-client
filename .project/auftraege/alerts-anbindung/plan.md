@@ -1,6 +1,6 @@
 # Plan: alerts-anbindung
 
-Spec: [spec.md](spec.md) · Branch: `feature/alerts-anbindung`
+Spec: [stoerung/alerts.md](../../specs/features/stoerung/alerts.md) · Branch: `feature/alerts-anbindung`
 
 ## Hinweise
 - Neuer Listener `src/Benachrichtigung/MeldeStoerungAnAlerts.php` (final readonly, Port `AlertReporter` per DI), nutzt das bestehende Enum `Stoerungsfall` für Titel, Beschreibung, Maßnahmen und Schlüssel.

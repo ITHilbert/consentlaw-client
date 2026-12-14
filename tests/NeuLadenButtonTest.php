@@ -19,9 +19,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
- * Button „Neu laden" – AK4 bis AK6 aus .project/features/neu-laden-button/spec.md
+ * Button „Neu laden" – AK4 bis AK6 aus .project/specs/features/neu-laden/button.md
  * (unverändert), AK1, AK2, AK3, AK7, AK8, AK9 und AK10 aus
- * .project/features/neu-laden-app-test/spec.md.
+ * .project/specs/features/neu-laden/app-test.md.
  *
  * VERTRAG:
  *

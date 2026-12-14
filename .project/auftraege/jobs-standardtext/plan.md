@@ -1,6 +1,6 @@
 # Plan: jobs-standardtext
 
-Spec: [spec.md](spec.md) · Branch: `feature/jobs-standardtext` (Stapel `stapel/2026-11-09`)
+Spec: [jobs/standardtext.md](../../specs/features/jobs/standardtext.md) · Branch: `feature/jobs-standardtext` (Stapel `stapel/2026-11-09`)
 
 ## Aufgaben
 - [x] T0 TESTS: `test-writer` — Datei `tests/JobsStandardtextTest.php`

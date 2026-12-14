@@ -1,6 +1,6 @@
 # Plan: zeilenumbruch-token
 
-Spec: [spec.md](spec.md) · Branch: `feature/zeilenumbruch-token` · Ziel-Release: `1.1.0`
+Spec: [zeilenumbruch-token.md](../../specs/features/zeilenumbruch-token.md) · Branch: `feature/zeilenumbruch-token` · Ziel-Release: `1.1.0`
 
 ## Hinweise
 - AK1: im zentralen `Support\MarkdownRenderer` (CommonMark-Option `renderer.soft_break` = `"<br />\n"`), keine zweite Render-Stelle.

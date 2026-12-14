@@ -1,6 +1,6 @@
 # Plan: robustheit
 
-Spec: [spec.md](spec.md) · Branch: `feature/robustheit` · Repo: `ithilbert/consentlaw-client`
+Spec: [robustheit.md](../../specs/features/robustheit.md) · Branch: `feature/robustheit` · Repo: `ithilbert/consentlaw-client`
 
 ## Hinweise
 - Tests laufen mit dem `vendor/` von packages_dev: `../../vendor/bin/phpunit` im Package-Ordner (kein Testbench vorhanden — Laravel-Teile wie Cache `ArrayStore`, Filesystem, Facades selbst aufsetzen).

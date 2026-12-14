@@ -1,6 +1,6 @@
 # Plan: neu-laden-button
 
-Spec: [spec.md](spec.md) · Branch: `feature/neu-laden-button` · Ziel-Release: `1.2.0`
+Spec: [neu-laden/button.md](../../specs/features/neu-laden/button.md) · Branch: `feature/neu-laden-button` · Ziel-Release: `1.2.0`
 
 ## Hinweise
 - Config `consentlaw.refresh_button` (env `CONSENTLAW_REFRESH_BUTTON`, Standard false); Freigabe-Logik (Schalter UND nicht production) an EINER Stelle, genutzt von Route-Registrierung und Komponenten.

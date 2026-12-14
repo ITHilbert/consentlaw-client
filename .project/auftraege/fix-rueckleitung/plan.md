@@ -1,6 +1,6 @@
 # Plan: fix-rueckleitung
 
-Spec: [../neu-laden-button/spec.md](../neu-laden-button/spec.md) (AK4a) · Branch: `fix/rueckleitung-ohne-referer`
+Spec: [neu-laden/button.md](../../specs/features/neu-laden/button.md) (AK4a) · Branch: `fix/rueckleitung-ohne-referer`
 
 ## Fehlerbild
 In it-hilbert.com (Layout mit `no-referrer`) führt „Neu laden“ auf `/` statt zurück auf die Seite. Ursache: Rückleitung nur per Referer.

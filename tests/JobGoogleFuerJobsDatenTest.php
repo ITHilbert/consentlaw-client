@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * AK1 aus .project/features/jobs-google-for-jobs/spec.md – neue Felder lesen.
+ * AK1 aus .project/specs/features/jobs/google-for-jobs.md – neue Felder lesen.
  *
  * Öffentliche Namen: Job::$hiringOrganization (?HiringOrganization mit name, url, logo),
  * Job::$remote (bool), Job::$applicantCountries (list<string>).
