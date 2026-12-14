@@ -24,6 +24,7 @@ use ITHilbert\ConsentLaw\Events\TokenVermutlichUngueltig;
 use ITHilbert\ConsentLaw\Support\ContentResolver;
 use ITHilbert\ConsentLaw\Support\FileFallbackStore;
 use ITHilbert\ConsentLaw\Support\HttpTransport;
+use ITHilbert\ConsentLaw\Support\Token;
 
 class ConsentLawServiceProvider extends ServiceProvider
 {
@@ -77,7 +78,7 @@ class ConsentLawServiceProvider extends ServiceProvider
             return new ConsentLawClient(
                 resolver: $app->make(ContentResolver::class),
                 fallback: $app->make(FallbackStore::class),
-                token: $config['token'] ?? null,
+                token: Token::aus($config['token'] ?? null),
                 locale: $config['locale'] ?? null,
             );
         });

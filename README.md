@@ -156,11 +156,15 @@ Eine Schaltfläche (`<button type="button">`, kein Link), die den Banner erneut 
 </footer>
 ```
 
-Ist der Banner nicht aktiv, bleibt die Ausgabe der Schaltfläche ebenfalls leer. Die Komponente bringt einen Stil mit, der die Schaltfläche wie einen Text-Link darstellt (einmal je Seite); Klassen des Hosts gehen vor und können ihn überschreiben.
+Ist der Banner nicht aktiv, bleibt die Ausgabe der Schaltfläche ebenfalls leer. Die Attribute `onclick` und `href` werden an der Schaltfläche nicht übernommen (sie hat ihren eigenen Klick-Handler und ist kein Link); alle anderen Attribute wie `class` landen am `<button>`. Die Komponente bringt einen Stil mit, der die Schaltfläche wie einen Text-Link darstellt (einmal je Seite); Klassen des Hosts gehen vor und können ihn überschreiben.
 
 Mit dem Schalter `CONSENTLAW_BANNER_ENABLED` schaltet man beide Komponenten ab, z. B.
 solange noch ein anderes Consent-Tool läuft. Der Standard ist eingeschaltet; der Wert
 steht in der Konfiguration unter `consentlaw.banner.enabled`.
+Aus schalten `false`, `0`, `off`, `no` und ein leerer Wert (Groß-/Kleinschreibung egal), an
+schalten `true`, `1`, `on`, `yes`. Ein anderer Wert (z. B. `aus`) lässt den Banner eingeschaltet.
+Ein `CONSENTLAW_TOKEN` nur aus Leerzeichen gilt als nicht gesetzt; Leerzeichen am Anfang
+oder Ende werden entfernt.
 
 ```dotenv
 CONSENTLAW_BANNER_ENABLED=false
@@ -562,6 +566,12 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
 ## Changelog
+
+### 1.4.1 (2026-12-14)
+
+- **Fix:** `CONSENTLAW_BANNER_ENABLED=off`/`no`/`0` schalten Banner und Schaltfläche jetzt aus (vorher blieben sie an); nicht erkennbare Werte lassen den Banner wie bisher an (#3507).
+- **Fix:** Ein `CONSENTLAW_TOKEN` nur aus Leerzeichen gilt als nicht gesetzt; Leerzeichen am Anfang oder Ende werden entfernt (Banner und Rechtstexte).
+- **Fix:** `onclick` und `href` an `<x-consentlaw::cookie-einstellungen>` werden nicht mehr doppelt ausgegeben, sondern weggelassen.
 
 ### 1.4.0 (2026-12-12)
 
