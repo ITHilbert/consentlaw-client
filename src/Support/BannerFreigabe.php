@@ -19,10 +19,7 @@ final class BannerFreigabe
 
     public function aktiv(): bool
     {
-        $token = $this->config->get('consentlaw.token');
-
-        return is_string($token) && $token !== ''
-            && (bool) $this->config->get('consentlaw.banner.enabled', true);
+        return $this->token() !== null && $this->eingeschaltet();
     }
 
     /** Adresse von banner.js; null, wenn der Banner nicht aktiv ist. */
@@ -34,6 +31,22 @@ final class BannerFreigabe
 
         $basis = rtrim((string) $this->config->get('consentlaw.base_url'), '/');
 
-        return $basis.'/banner.js?token='.rawurlencode((string) $this->config->get('consentlaw.token'));
+        return $basis.'/banner.js?token='.rawurlencode((string) $this->token());
+    }
+
+    private function token(): ?string
+    {
+        return Token::aus($this->config->get('consentlaw.token'));
+    }
+
+    /** `false`, `0`, `off`, `no`, `''` schalten aus; nicht erkennbare Werte lassen den Banner an (sicherer Standard). */
+    private function eingeschaltet(): bool
+    {
+        $wert = $this->config->get('consentlaw.banner.enabled', true);
+        if (is_bool($wert)) {
+            return $wert;
+        }
+
+        return filter_var($wert, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? true;
     }
 }

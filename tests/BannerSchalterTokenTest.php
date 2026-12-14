@@ -124,7 +124,7 @@ final class BannerSchalterTokenTest extends AppTestCase
         $this->konfig('token', ' abc123  ');
         $this->api(['*' => $this->dokumentPayload('# Impressum')]);
 
-        $this->client()->document('impressum');
+        $this->client()->document('impressum')->get();
 
         $this->assertNotEmpty($this->aufrufe);
         foreach ($this->aufrufe as $url) {
