@@ -1,18 +1,17 @@
-# Spec: Robustheit & sichere Ausgabe (consentlaw-client)
+<!-- spec-status: ungeprueft -->
+# Robustheit und sichere Ausgabe
 
-## Ziel
+## Zweck
 Rechtstexte und Jobs sind auf der Kunden-Homepage **immer** verfügbar, die Seite wird bei einem consentLaw-Ausfall nicht langsam, und Inhalte aus consentLaw können kein Skript in die Homepage einschleusen.
 
-## Ausgangslage
-- Bei einer Störung wird der Fallback-Stand geliefert, aber nicht gecacht → nach Ablauf der TTL wartet **jeder** Seitenaufruf erneut auf den API-Timeout (5 s + Retry).
-- Jede 4xx-Antwort (auch 429 durch das neue Rate-Limit von consentLaw) gilt als „nicht veröffentlicht“ → kein Fallback, Inhalt verschwindet.
-- Markdown wird an vier Stellen per `Str::markdown()` ohne Einschränkung gerendert → rohes HTML (`<script>`, `onerror`) aus consentLaw landet ungefiltert auf der Seite. Job-Beschreibungen filtert consentLaw ausdrücklich nicht.
-- Standard-URL `https://consentlaw.eu` antwortet mit 301 auf `https://www.consentlaw.eu`.
-- `consentlaw:warm` endet mit FAILURE, sobald ein Typ für die Domain nicht veröffentlicht ist (z. B. Kunde ohne AGB) → Deploy-Skripte scheitern.
-- Für den Kernablauf (Cache → API → Fallback) gibt es keine Tests.
+Abruf in der Reihenfolge Cache → API → Fallback-Datei; nur 404 heißt „nicht veröffentlicht“; Markdown aus consentLaw wird an einer Stelle gefiltert gerendert.
+
+## Regeln
+- Fallback-Datei vorhanden, aber beschädigt (kein JSON) → wie „kein Fallback“, keine Exception.
+- Cache deaktiviert (`cache.enabled=false`) → AK3 gilt trotzdem (Wartezeit hängt nicht am Inhalts-Cache).
+- HTML-Format (`format: html`, alte Daten) wird nicht durch den Markdown-Renderer geschickt; consentLaw filtert HTML beim Speichern.
 
 ## Akzeptanzkriterien
-
 - **AK1 — Kernablauf abgesichert (bestehendes Verhalten):**
   - a) Gegeben ein frischer Cache-Eintrag, wenn ein Inhalt abgerufen wird, dann erfolgt kein HTTP-Aufruf.
   - b) Gegeben kein Cache-Eintrag und eine erfolgreiche API-Antwort, wenn abgerufen wird, dann wird der Inhalt geliefert, gecacht und als Fallback-Datei gespeichert.
@@ -31,12 +30,5 @@ Rechtstexte und Jobs sind auf der Kunden-Homepage **immer** verfügbar, die Seit
 - **AK9 — Ungültiger Token fällt bei `warm` auf:** Gegeben `consentlaw:warm`, wenn **alle** Typen (Dokumente und Jobs) mit 404 antworten, dann endet der Befehl mit FAILURE und einem Hinweis, den Token zu prüfen. Sind nur einzelne Typen 404, gilt AK7 (SUCCESS).
 - **AK10 — Kein ungefilterter Pfad ohne Formatangabe:** Gegeben eine Antwort ohne `format`, wenn das Dokument erzeugt wird, dann gilt `markdown` (→ Ausgabe läuft durch den Markdown-Filter nach AK4) — auch wenn der Inhalt wie HTML aussieht. Die Formaterkennung am Inhalt entfällt. **Allowlist** *(ergänzt nach Review Runde 2)*: Nur ein Format exakt `html` wird ungefiltert ausgegeben; jeder andere Wert (leer, `HTML`, `text`, unbekannt, falscher Datentyp) gilt als Markdown und läuft durch den Filter — für Dokumente (`format`) und Job-Beschreibungen (`description_format`) gleichermaßen.
 
-## Randfälle
-- Fallback-Datei vorhanden, aber beschädigt (kein JSON) → wie „kein Fallback“, keine Exception.
-- Cache deaktiviert (`cache.enabled=false`) → AK3 gilt trotzdem (Wartezeit hängt nicht am Inhalts-Cache).
-- HTML-Format (`format: html`, alte Daten) wird nicht durch den Markdown-Renderer geschickt; consentLaw filtert HTML beim Speichern.
-
-## Nicht-Ziele
-- Sprachauswahl (`locale`) — consentLaw ignoriert sie (Entscheidung 0002 dort); Ausbau im Client eigenes Thema.
-- Scheduler-Eintrag für `consentlaw:warm` — gehört ins Kundenprojekt.
-- HTML-Sanitizing für `format: html` im Client.
+## Offene Punkte
+- AK7 und AK9 nennen `consentlaw:warm`; der Command heißt heute `consentlaw:load` (`src/Console/ConsentLawLoadCommand.php`, siehe [load-command](load-command.md)). Wortlaut der AKs bleibt, bis die Spec geprüft ist.

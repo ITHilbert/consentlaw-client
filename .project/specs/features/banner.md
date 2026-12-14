@@ -1,11 +1,17 @@
-# Spec: Consent-Banner als Komponente
+<!-- spec-status: ungeprueft -->
+# Consent-Banner
 
-## Ziel
+## Zweck
 Eine Homepage bindet den Consent-Banner von consentLaw mit einer Zeile im Layout ein, ohne den Token oder die Script-Adresse selbst zusammenzubauen. Ein Link „Cookie-Einstellungen“ öffnet den Banner erneut. Das Script selbst bleibt bei consentLaw und wird von dort geladen (User 2026-10-26).
 
-## Hintergrund
 - consentLaw liefert den Banner als `<script src="{CONSENTLAW_URL}/banner.js?token={api_token}" defer></script>` aus (Snippet im consentLaw-Dashboard, Modul `banner`). Der Token ist derselbe Domain-Token wie für die Rechtstexte (`CONSENTLAW_TOKEN`).
 - `banner.js` stellt `window.ConsentLaw.open()` bereit (der alte Alias `window.CookieScript` ist abgelöst, Task #1568, 2026-11-18; Spec-Lücke: Umbenennung, kein neues Verhalten).
+
+## Regeln
+- **Randfall 1:** `CONSENTLAW_URL` mit abschließendem `/` → kein doppelter `/` vor `banner.js` (AK1).
+- **Randfall 2:** Komponente zweimal im Layout → zweimal ausgegeben. Verhindern ist Sache des Layouts, nicht der Komponente.
+- **Randfall 3:** Link geklickt, bevor `banner.js` geladen ist → `window.ConsentLaw` fehlt, der Klick tut nichts und erzeugt keinen JavaScript-Fehler (AK5).
+- Die Bedingung „Banner aktiv“ (AK1–AK3, AK6) steht nur an einer Stelle.
 
 ## Akzeptanzkriterien
 - **AK1 — Script-Tag:** Gegeben `CONSENTLAW_TOKEN` ist gesetzt und der Banner ist eingeschaltet, wenn `<x-consentlaw::banner />` gerendert wird, dann enthält die Ausgabe genau ein `<script>` mit `src="{base_url}/banner.js?token={token}"` und dem Attribut `defer`. `base_url` steht ohne abschließenden `/` (auch wenn `CONSENTLAW_URL` mit `/` endet), der Token ist URL-kodiert und HTML-maskiert.
@@ -18,18 +24,5 @@ Eine Homepage bindet den Consent-Banner von consentLaw mit einer Zeile im Layout
 - **AK9 — Eigener Linkstil (#1417):** Gegeben der Banner ist laut AK1 aktiv, wenn `<x-consentlaw::cookie-einstellungen />` gerendert wird, dann liefert die Komponente eine Stilregel mit, die die Schaltfläche ohne Zutun des Hosts wie einen Text-Link darstellt (`background: none`, `border: 0`, `padding: 0`, `font: inherit`, `color: inherit`, `cursor: pointer`). Die Regel hat die Spezifität null (`:where(...)`), sodass Klassen des Hosts sie überschreiben; mehrere Komponenten auf einer Seite liefern die Regel nur einmal. Ausgeschaltet (AK2, AK3) bleibt die Ausgabe leer, auch ohne Stilregel. *(2026-11-17 ergänzt, Spec-Lücke aus Task #1417.)*
 - **AK7 — README:** Die README beschreibt beide Komponenten, den Schalter `CONSENTLAW_BANNER_ENABLED` und dass `banner.js` von consentLaw geladen wird.
 
-## Randfälle
-- **Randfall 1:** `CONSENTLAW_URL` mit abschließendem `/` → kein doppelter `/` vor `banner.js` (AK1).
-- **Randfall 2:** Komponente zweimal im Layout → zweimal ausgegeben. Verhindern ist Sache des Layouts, nicht der Komponente.
-- **Randfall 3:** Link geklickt, bevor `banner.js` geladen ist → `window.ConsentLaw` fehlt, der Klick tut nichts und erzeugt keinen JavaScript-Fehler (AK5).
-
-## Nicht-Ziele
-- `banner.js` oder die Banner-Einstellungen über die eigene Domain ausliefern (Proxy) – vom User verworfen (2026-10-26).
-- Preconnect/Preload auf consentlaw.eu.
-- Script-Manager, Google-Tags, Consent-Mode – das ist Schritt 3 in it-hilbert.com.
-- Änderungen an `banner.js` in consentLaw.
-
-## Entscheidungsspielraum
-- Keine neuen Composer- oder npm-Pakete.
-- Anonyme Blade-Komponenten wie die bestehenden; ob für die Bedingung „Banner aktiv“ (AK1–AK3, AK6) eine kleine Support-Klasse entsteht, entscheidet der Coder. Die Bedingung steht aber nur an einer Stelle.
-- ~~Markup des Links (`<a href="#">` oder `<button>`) frei, solange AK5 erfüllt ist.~~ Ersetzt durch AK8 (2026-11-05).
+## Offene Punkte
+- keine

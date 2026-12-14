@@ -1,7 +1,16 @@
-# Spec: Meldung per Mail bei Störungen
+<!-- spec-status: ungeprueft -->
+# Störungsfälle als Events
 
-## Ziel
+## Zweck
 Fehlende oder veraltete Rechtstexte sind abmahnfähig – ein Log liest niemand. Das Package meldet drei Störungsfälle als **Event**; ein mitgelieferter Listener schickt dazu eine Mail aus einer Vorlage. Empfänger aus der `.env`, Versand über den Laravel-Mailer der App (`MAIL_*`). Der Listener ist eine Übergangslösung: Ein späteres Alert-Package übernimmt die Events, der Listener wird dann per Config abgeschaltet.
+
+Die Mail (AK4–AK9) ist durch [alerts](alerts.md) ersetzt; die Events (AK1–AK3) gelten weiter.
+
+## Regeln
+- Während der Sperrzeit nach einer Störung (`retry_after`, 5 Min.) wird nicht erneut abgerufen → kein neues Event; ohnehin greift AK6.
+- Ohne Cron auf dem Server läuft `consentlaw:reload` nicht stündlich → AK2 fällt nur bei manuellem Aufruf oder nach Einrichten des Crons auf; AK1/AK3 auch beim Seitenaufruf.
+- Mehrere Typen gleichzeitig gestört → eine Mail je Fall (AK6); die Mail nennt den auslösenden Typ und weist darauf hin, dass weitere betroffen sein können.
+- Kein Event für einzelne „nicht veröffentlicht“-Typen (Kunde ohne AGB ist normal).
 
 ## Akzeptanzkriterien
 - **AK1 — Kein Inhalt lieferbar:** Gegeben die API ist gestört (kein 404) und es gibt keine Fallback-Datei (oder der Fallback ist abgeschaltet), wenn ein Typ abgerufen wird (Seitenaufruf, Button oder `consentlaw:reload`), dann wird das Event `ITHilbert\ConsentLaw\Events\RechtstextNichtLieferbar` (Typ, Locale, Fehlertext) ausgelöst.
@@ -14,12 +23,6 @@ Fehlende oder veraltete Rechtstexte sind abmahnfähig – ein Log liest niemand.
 - **AK8 — Abschaltbar:** Gegeben `consentlaw.alerts.mail_listener` ist `false` (`CONSENTLAW_ALERT_LISTENER=false`), dann registriert das Package seinen Mail-Listener nicht; die Events werden weiter ausgelöst.
 - **AK9 — Seite bleibt heil:** Schlägt der Mailversand fehl (z. B. SMTP nicht erreichbar), dann wird das geloggt, und der Seitenaufruf bzw. der Command verhält sich wie ohne Mail (kein 500, gleicher Exit-Code).
 
-## Randfälle
-- Während der Sperrzeit nach einer Störung (`retry_after`, 5 Min.) wird nicht erneut abgerufen → kein neues Event; ohnehin greift AK6.
-- Ohne Cron auf dem Server läuft `consentlaw:reload` nicht stündlich → AK2 fällt nur bei manuellem Aufruf oder nach Einrichten des Crons auf; AK1/AK3 auch beim Seitenaufruf.
-- Mehrere Typen gleichzeitig gestört → eine Mail je Fall (AK6); die Mail nennt den auslösenden Typ und weist darauf hin, dass weitere betroffen sein können.
-
-## Nicht-Ziele
-- Allgemeines Alerting (500er, andere Packages) – eigenes Package, siehe Diskussion „alerts“.
-- Andere Kanäle als Mail (Slack o. ä.).
-- Meldung für einzelne „nicht veröffentlicht“-Typen (Kunde ohne AGB ist normal).
+## Offene Punkte
+- AK4–AK9 (eigene Mail, `CONSENTLAW_ALERT_MAIL`, 24-Stunden-Sperre, Vorlage, `consentlaw.alerts.mail_listener`) sind laut [alerts](alerts.md) AK6 entfallen; im Code gibt es weder `MeldeStoerungPerMail` noch `StoerungsMail` noch den Config-Block `consentlaw.alerts`. Beim Prüfen entfernen oder als ersetzt kennzeichnen.
+- AK1 und AK2 nennen `consentlaw:reload`; der Command heißt heute `consentlaw:load`.

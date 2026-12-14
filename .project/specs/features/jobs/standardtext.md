@@ -1,6 +1,13 @@
-# Spec: jobs-standardtext
+<!-- spec-status: ungeprueft -->
+# Standardtext ohne Stellen
 
+## Zweck
 Task #1008 (Dashboard, consentlaw-client). `<x-consentlaw::jobs />` gibt ohne Stelle und ohne Slot nichts aus. Der Text „keine Stellen“ soll aus dem Paket kommen, nicht aus jeder Website einzeln (Joerg, 2026-11-09, Anlass access-programmierer.com).
+
+## Regeln
+- Adresse mit HTML-Zeichen → escaped, nicht als Markup ausgegeben.
+- Adresse nur im Attribut gesetzt, Config leer → Attribut gilt; Attribut leer-String und Config gesetzt → Config gilt.
+- Der Übersetzungsschlüssel ist der deutsche Satz (wie bei den anderen `__()`).
 
 ## Akzeptanzkriterien
 - **AK1 — Standardtext:** Gegeben keine Stelle und kein Slot, wenn `<x-consentlaw::jobs />` gerendert wird, dann steht im Ergebnis `Zurzeit sind keine offenen Stellen ausgeschrieben.` (über `__()`, übersetzbar) in einem `<p class="consentlaw-jobs__leer">` (Attribute der Komponente, z. B. `class`, werden dort angewendet).
@@ -12,15 +19,5 @@ Task #1008 (Dashboard, consentlaw-client). `<x-consentlaw::jobs />` gibt ohne St
 - **AK7 — Paket-Seite:** Die Seite `/jobs` des Pakets (`pages/jobs.blade.php`) übergibt keinen eigenen Slot mehr und zeigt damit den Standardtext (samt Initiativ-Satz, falls konfiguriert).
 - **AK8 — Config und README:** `consentlaw.jobs.initiativ_email` steht (Standard `null`) in `src/Config/consentlaw.php`; die README (Abschnitt Jobs) beschreibt Standardtext, Konfiguration, Attribut und dass ein Slot ihn ersetzt.
 
-## Randfälle
-- Adresse mit HTML-Zeichen → escaped, nicht als Markup ausgegeben.
-- Adresse nur im Attribut gesetzt, Config leer → Attribut gilt; Attribut leer-String und Config gesetzt → Config gilt.
-
-## Nicht-Ziele
-- Mehrsprachige Texte über die Deutschen hinaus (der Schlüssel ist der deutsche Satz wie bei den anderen `__()`).
-- Änderungen an consentLaw oder an den Websites.
-
-## Entscheidungsspielraum
-Markup-Details, Name der Hilfsklasse, falls eine gebraucht wird.
-
-Risiko: normal.
+## Offene Punkte
+- keine

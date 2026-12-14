@@ -1,10 +1,14 @@
-# Spec: Anbindung an das Basis-Package alerts
+<!-- spec-status: ungeprueft -->
+# Störungsmeldung über alerts
 
-Vorgänger: [stoerungs-meldung](../stoerungs-meldung/spec.md) (eigene Mail als Übergangslösung).
+## Zweck
+Die drei Störungsfälle werden nicht mehr per eigener Mail gemeldet, sondern über den Port `AlertReporter` des Basis-Packages `ithilbert/alerts`. Kanäle (Mail, Telegram), Drosselung und Freigabe übernimmt alerts. Die eigene Mail-Infrastruktur entfällt. Die Events bleiben unverändert.
+
+Vorgänger: [mail](mail.md) (eigene Mail als Übergangslösung).
 Grundlage: Diskussion „alerts“ im Package `ithilbert/alerts`, Beschluss 7.
 
-## Ziel
-Die drei Störungsfälle werden nicht mehr per eigener Mail gemeldet, sondern über den Port `AlertReporter` des Basis-Packages `ithilbert/alerts`. Kanäle (Mail, Telegram), Drosselung und Freigabe übernimmt alerts. Die eigene Mail-Infrastruktur entfällt. Die Events bleiben unverändert.
+## Regeln
+- Erkennung und Events bleiben wie in [mail](mail.md) AK1–AK3.
 
 ## Akzeptanzkriterien
 - **AK1 — Meldung:** Jedes der drei Events (`RechtstextNichtLieferbar`, `NotstandVeraltet`, `TokenVermutlichUngueltig`) führt zu genau einem `AlertReporter::melde()`:
@@ -40,6 +44,5 @@ Die drei Störungsfälle werden nicht mehr per eigener Mail gemeldet, sondern ü
     - Hinweis: Das Host-Projekt braucht das VCS-Repository von alerts in seiner `composer.json` (VCS-Repositories werden von Composer nicht transitiv aufgelöst).
   - CHANGELOG mit Breaking Change.
 
-## Nicht-Ziele
-- Änderungen an Erkennung oder Events (bleiben wie in stoerungs-meldung).
-- Release/Tag von alerts oder consentlaw-client.
+## Offene Punkte
+- AK2 und AK5 nennen `consentlaw:reload`; der Command heißt heute `consentlaw:load`.
