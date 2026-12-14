@@ -7,7 +7,7 @@ namespace ITHilbert\ConsentLaw\Tests;
 use Illuminate\Support\Facades\Blade;
 
 /**
- * AK7 aus .project/features/jobs-google-for-jobs/spec.md – README „Eigenes Markup“.
+ * AK7 aus .project/specs/features/jobs/google-for-jobs.md – README „Eigenes Markup“.
  *
  * Das Beispiel der README wird nicht nur nach Stichworten durchsucht, sondern
  * ausgelesen und gerendert: Ein Beispiel, das beim Abschreiben leere oder falsche

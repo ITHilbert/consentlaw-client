@@ -8,7 +8,7 @@ use ITHilbert\ConsentLaw\Data\Job;
 use ITHilbert\ConsentLaw\Support\MarkdownRenderer;
 use PHPUnit\Framework\TestCase;
 
-/** AK8 und AK9 aus .project/features/jobs-google-for-jobs/spec.md. */
+/** AK8 und AK9 aus .project/specs/features/jobs/google-for-jobs.md. */
 final class JobGoogleFuerJobsBeschreibungTest extends TestCase
 {
     private function job(string $beschreibung, string $format): Job

@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
- * Rückmeldung nach „Neu laden“ – AK1 bis AK10 aus .project/features/neu-laden-rueckmeldung/spec.md.
+ * Rückmeldung nach „Neu laden“ – AK1 bis AK10 aus .project/specs/features/neu-laden/rueckmeldung.md.
  *
  * Der Ablauf ist der des Browsers: Seite abrufen, das Formular „Neu laden“ aus dem HTML
  * lesen und mit allen versteckten Feldern (`_token`, `zurueck`, `locale`) absenden – OHNE
