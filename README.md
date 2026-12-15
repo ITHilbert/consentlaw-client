@@ -258,6 +258,10 @@ alter Inhalt besser als keiner. Nur eine **404** ist eine klare Aussage des Serv
 („nicht veröffentlicht“) – dann wäre es falsch, weiter alte Inhalte zu zeigen. Jeder
 andere Fehlerstatus (z. B. 429 durch das Rate-Limit von consentLaw) gilt als Störung.
 
+Nach einem Token-Wechsel löscht der nächste tatsächliche Abruf (Erfolg oder 404)
+die Fallback-Dateien früherer Tokens desselben Inhalts (gleicher Typ, gleiche
+Sprache) – auch bei abgeschaltetem Fallback; bei einer Störung wird nichts gelöscht.
+
 ### „Nicht veröffentlicht“ wird gecacht
 
 Ein 404 wird für die Dauer von `CONSENTLAW_CACHE_TTL` vermerkt: Ein Kunde ohne AGB löst
@@ -604,7 +608,16 @@ ServiceProvider:
 $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
+Optional implementiert der Speicher zusätzlich
+`ITHilbert\ConsentLaw\Contracts\PrunableFallbackStore` (`pruneGroup($group, $keepKey)`,
+darf nicht werfen) – dann räumt er nach einem Token-Wechsel die Einträge früherer
+Tokens auf; ohne das Interface funktioniert er unverändert, es wird nur nicht aufgeräumt.
+
 ## Changelog
+
+### 1.8.0 (2026-12-15)
+
+- **Neu:** Nach einem Token-Wechsel löscht der nächste Abruf (Erfolg oder 404) die Fallback-Dateien früherer Tokens desselben Inhalts; eigene Speicher können es über `PrunableFallbackStore` anbieten (#3839).
 
 ### 1.7.1 (2026-12-15)
 

@@ -7,6 +7,7 @@ namespace ITHilbert\ConsentLaw\Support;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use ITHilbert\ConsentLaw\Contracts\FallbackStore;
+use ITHilbert\ConsentLaw\Contracts\PrunableFallbackStore;
 use ITHilbert\ConsentLaw\Data\FallbackEntry;
 use Throwable;
 
@@ -17,7 +18,7 @@ use Throwable;
  * Bewusst dateibasiert: funktioniert in jedem Kundenprojekt ohne Migration,
  * überlebt `cache:clear` und braucht keine Datenbank.
  */
-final readonly class FileFallbackStore implements FallbackStore
+final readonly class FileFallbackStore implements FallbackStore, PrunableFallbackStore
 {
     public function __construct(
         private Filesystem $disk,
@@ -84,6 +85,26 @@ final readonly class FileFallbackStore implements FallbackStore
         }
     }
 
+    public function pruneGroup(string $group, string $keepKey): void
+    {
+        // Genau ein Segment ohne Punkt nach der Gruppe (der Token-Hash): So trifft
+        // die Gruppe "agb" nicht "agb.de.<hash>.json" einer anderen Sprache.
+        $muster = '/^'.preg_quote($this->safe($group), '/').'\\.[^.\\/]+\\.json$/';
+        $behalten = basename($this->file($keepKey));
+
+        try {
+            foreach ($this->disk->files($this->path) as $datei) {
+                $name = basename($datei);
+
+                if ($name !== $behalten && preg_match($muster, $name) === 1) {
+                    $this->disk->delete($datei);
+                }
+            }
+        } catch (Throwable) {
+            // ignoriert – Aufräumen ist nachrangig, der Abruf läuft weiter
+        }
+    }
+
     public function flush(): void
     {
         try {
@@ -96,8 +117,11 @@ final readonly class FileFallbackStore implements FallbackStore
     private function file(string $key): string
     {
         // Key kann Locale enthalten (z.B. "impressum.de") – auf sichere Zeichen begrenzen.
-        $safe = preg_replace('/[^a-z0-9._-]/i', '_', $key) ?? 'unknown';
+        return trim($this->path, '/').'/'.$this->safe($key).'.json';
+    }
 
-        return trim($this->path, '/')."/{$safe}.json";
+    private function safe(string $key): string
+    {
+        return preg_replace('/[^a-z0-9._-]/i', '_', $key) ?? 'unknown';
     }
 }
