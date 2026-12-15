@@ -1,8 +1,8 @@
 {{--
-    „Neu laden“-Button (Hilfen-Schalter APP_TEST). Wird von document und jobs am Anfang eingebunden.
+    „Neu laden“-Button (Hilfen-Schalter APP_TEST). Wird von document, jobs und testimonials am Anfang eingebunden.
 
     Erscheint nur, wenn NeuLadenFreigabe aktiv ist (Schalter an, in jeder Umgebung).
-    Erwartet $typ (Dokumenttyp oder „jobs“); optional $locale (nur dann wird das Feld „locale“ mitgesendet).
+    Erwartet $typ (Dokumenttyp, „jobs“ oder „testimonials“); optional $locale (nur dann wird das Feld „locale“ mitgesendet).
     Darstellung: dezentes Entwicklungswerkzeug; die Regeln im <style>-Block haben niedrige Spezifität
     (eine Klasse) und lassen sich über .consentlaw-refresh im Seiten-CSS überschreiben. Keine externen Assets.
 --}}

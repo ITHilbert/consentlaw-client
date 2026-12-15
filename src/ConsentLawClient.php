@@ -7,6 +7,7 @@ namespace ITHilbert\ConsentLaw;
 use ITHilbert\ConsentLaw\Contracts\FallbackStore;
 use ITHilbert\ConsentLaw\Endpoints\DocumentEndpoint;
 use ITHilbert\ConsentLaw\Endpoints\JobsEndpoint;
+use ITHilbert\ConsentLaw\Endpoints\TestimonialsEndpoint;
 use ITHilbert\ConsentLaw\Exceptions\MissingTokenException;
 use ITHilbert\ConsentLaw\Support\ContentResolver;
 
@@ -15,6 +16,7 @@ use ITHilbert\ConsentLaw\Support\ContentResolver;
  *
  *     ConsentLaw::impressum()->content()
  *     ConsentLaw::jobs()->current()
+ *     ConsentLaw::testimonials()->all()
  *     ConsentLaw::locale('en')->datenschutz()->get()
  */
 class ConsentLawClient
@@ -118,6 +120,17 @@ class ConsentLawClient
         );
     }
 
+    // ── Kundenstimmen ────────────────────────────────────────────────────────
+
+    public function testimonials(): TestimonialsEndpoint
+    {
+        return new TestimonialsEndpoint(
+            resolver: $this->resolver,
+            token: $this->requireToken(),
+            locale: $this->locale,
+        );
+    }
+
     // ── Wartung ──────────────────────────────────────────────────────────────
 
     /** True, wenn ein Token konfiguriert ist (für Health-Checks/Views). */
@@ -140,6 +153,7 @@ class ConsentLawClient
             }
 
             $this->jobs()->forget();
+            $this->testimonials()->forget();
         }
 
         $this->fallback->flush();

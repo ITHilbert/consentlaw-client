@@ -2,7 +2,7 @@
     "name": "ithilbert/consentlaw-client",
     "type": "library",
     "license": "MIT",
-    "description": "Client für die consentLaw-API – ruft Rechtstexte (Impressum, Datenschutz, AGB, Cookie-Richtlinie, AVV) und Stellenangebote ab und liefert sie als Blade-Komponenten aus. Mit Cache und ausfallsicherem Fallback.",
+    "description": "Client für die consentLaw-API – ruft Rechtstexte (Impressum, Datenschutz, AGB, Cookie-Richtlinie, AVV), Stellenangebote und Kundenstimmen ab und liefert sie als Blade-Komponenten aus. Mit Cache und ausfallsicherem Fallback.",
     "keywords": [
         "it-hilbert",
         "laravel",

@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use ITHilbert\ConsentLaw\ConsentLawClient;
 use ITHilbert\ConsentLaw\Data\Document;
 use ITHilbert\ConsentLaw\Data\Job;
+use ITHilbert\ConsentLaw\Data\Testimonial;
 use ITHilbert\ConsentLaw\Exceptions\MissingTokenException;
 use Psr\Log\LoggerInterface;
 
@@ -16,7 +17,7 @@ use Psr\Log\LoggerInterface;
  * „kein Inhalt verfügbar“ (kein API-Aufruf, Warnung im Log) statt mit 500 abzubrechen.
  * Das Abfangen des fehlenden Tokens steht nur hier.
  *
- * Die PHP-API (`ConsentLawClient::document()/jobs()`) wirft weiterhin.
+ * Die PHP-API (`ConsentLawClient::document()/jobs()/testimonials()`) wirft weiterhin.
  */
 final class KomponentenInhalt
 {
@@ -50,6 +51,35 @@ final class KomponentenInhalt
 
             return new Collection;
         }
+    }
+
+    /**
+     * Kundenstimmen samt Hinweis zur Echtheit (§ 5b Abs. 3 UWG). Fehlt der Hinweis,
+     * werden keine Stimmen geliefert (Pflichtangabe; fail closed) und es wird gewarnt.
+     *
+     * @return array{stimmen: Collection<int, Testimonial>, hinweis: ?string}
+     */
+    public function testimonials(?string $locale): array
+    {
+        try {
+            ['stimmen' => $stimmen, 'hinweis' => $hinweis] = $this->client($locale)->testimonials()->stimmenMitHinweis();
+        } catch (MissingTokenException) {
+            $this->warnen();
+
+            return ['stimmen' => new Collection, 'hinweis' => null];
+        }
+
+        if ($stimmen->isEmpty()) {
+            return ['stimmen' => $stimmen, 'hinweis' => null];
+        }
+
+        if ($hinweis === null) {
+            $this->logger->warning('[consentlaw] echtheit_hinweis fehlt – Kundenstimmen werden nicht angezeigt.');
+
+            return ['stimmen' => new Collection, 'hinweis' => null];
+        }
+
+        return ['stimmen' => $stimmen, 'hinweis' => $hinweis];
     }
 
     private function client(?string $locale): ConsentLawClient
