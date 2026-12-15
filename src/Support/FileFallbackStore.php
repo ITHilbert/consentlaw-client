@@ -6,6 +6,7 @@ namespace ITHilbert\ConsentLaw\Support;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Log;
 use ITHilbert\ConsentLaw\Contracts\FallbackStore;
 use ITHilbert\ConsentLaw\Contracts\PrunableFallbackStore;
 use ITHilbert\ConsentLaw\Data\FallbackEntry;
@@ -40,8 +41,12 @@ final readonly class FileFallbackStore implements FallbackStore, PrunableFallbac
         // eine Absicherung, kein kritischer Pfad.
         try {
             $this->disk->put($this->file($key), $json);
-        } catch (Throwable) {
-            // absichtlich ignoriert; Ausgabe funktioniert weiterhin über die API
+        } catch (Throwable $e) {
+            // Nicht werfen – Ausgabe funktioniert weiterhin über die API.
+            Log::warning('[consentlaw] Fallback konnte nicht geschrieben werden.', [
+                'key' => $key,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 
@@ -53,7 +58,12 @@ final readonly class FileFallbackStore implements FallbackStore, PrunableFallbac
             }
 
             $raw = $this->disk->get($this->file($key));
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            Log::warning('[consentlaw] Fallback konnte nicht gelesen werden.', [
+                'key' => $key,
+                'error' => $e->getMessage(),
+            ]);
+
             return null;
         }
 
@@ -80,8 +90,11 @@ final readonly class FileFallbackStore implements FallbackStore, PrunableFallbac
     {
         try {
             $this->disk->delete($this->file($key));
-        } catch (Throwable) {
-            // ignoriert
+        } catch (Throwable $e) {
+            Log::warning('[consentlaw] Fallback konnte nicht gelöscht werden.', [
+                'key' => $key,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 
@@ -100,8 +113,12 @@ final readonly class FileFallbackStore implements FallbackStore, PrunableFallbac
                     $this->disk->delete($datei);
                 }
             }
-        } catch (Throwable) {
-            // ignoriert – Aufräumen ist nachrangig, der Abruf läuft weiter
+        } catch (Throwable $e) {
+            // Nicht werfen – Aufräumen ist nachrangig, der Abruf läuft weiter.
+            Log::warning('[consentlaw] Alte Fallback-Dateien konnten nicht aufgeräumt werden.', [
+                'group' => $group,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 
@@ -109,8 +126,10 @@ final readonly class FileFallbackStore implements FallbackStore, PrunableFallbac
     {
         try {
             $this->disk->deleteDirectory($this->path);
-        } catch (Throwable) {
-            // ignoriert
+        } catch (Throwable $e) {
+            Log::warning('[consentlaw] Fallback-Speicher konnte nicht geleert werden.', [
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 
