@@ -1,6 +1,6 @@
 # fallback-404-3835 (#3835)
 
-Stand: Spec-Diff (robustheit.md AK11) committet, nächster Schritt test-writer
+Stand: T1 grün (FallbackNach404Test 7/7), nächster Schritt Nachweis und abschliessen
 Bestehende Tests: tests/NichtVeroeffentlichtCacheTest.php, tests/KernablaufTest.php, tests/FehlerstatusTest.php, tests/TestimonialsTest.php
 
 ## Gehört in ein Paket für alle?
@@ -10,4 +10,4 @@ Bestehende Tests: tests/NichtVeroeffentlichtCacheTest.php, tests/KernablaufTest.
 - c) Keine Option nötig.
 - Entscheidung: allgemein bauen, Minor-Version, Changelog (Joerg per torrent-admin, Chat #1522).
 
-- [ ] T1 (AK11) [pro] ContentResolver::resolve() ruft bei 404 FallbackStore::forget($key) — Tests: tests/FallbackNach404Test.php
+- [x] T1 (AK11) [pro] ContentResolver::resolve() ruft bei 404 FallbackStore::forget($key) — Tests: tests/FallbackNach404Test.php

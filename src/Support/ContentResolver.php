@@ -24,7 +24,9 @@ use ITHilbert\ConsentLaw\Exceptions\ConsentLawResponseException;
  *   2. Sperrvermerk aktiv?  → kein HTTP-Request, direkt weiter zu 4.
  *   3. Sonst API abrufen    → Erfolg: Cache + Fallback-Datei aktualisieren
  *                           → 404: „nicht veröffentlicht“, nichts ausliefern,
- *                             Vermerk für die Dauer der TTL setzen
+ *                             Fallback-Datei des Inhalts löschen (auch bei
+ *                             abgeschaltetem Fallback), Vermerk für die Dauer
+ *                             der TTL setzen
  *                           → alles andere (Timeout, 5xx, 429, 401 …) gilt als Störung:
  *                             Sperrvermerk setzen, weiter zu 4.
  *   4. Störung              → letzten Stand aus dem Fallback ausliefern, sonst nichts
@@ -110,7 +112,12 @@ final readonly class ContentResolver
                 // Der Server HAT geantwortet: Es gibt hier nichts (Token ungültig oder
                 // Inhalt nicht veröffentlicht). Das ist keine Störung, sondern eine
                 // gültige Aussage – ein alter Stand wäre falsch (er könnte zu einem
-                // anderen Token gehören).
+                // anderen Token gehören). Deshalb wird auch die Fallback-Datei dieses
+                // Inhalts gelöscht – unabhängig von `fallback.enabled`, damit kein alter
+                // Stand (bei Kundenstimmen und Jobs auch Personendaten Dritter) liegen
+                // bleibt und eine spätere Störung ihn nicht wieder ausliefert.
+                $this->fallback->forget($key);
+
                 Log::warning('[consentlaw] Inhalt nicht veröffentlicht (Server antwortete mit 404).', [
                     'key' => $key,
                     'error' => $e->getMessage(),

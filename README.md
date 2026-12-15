@@ -250,7 +250,7 @@ fehlschlägt. Der Ablauf jedes Abrufs:
 | 2. Wartezeit nach Störung aktiv | **kein** HTTP-Request, direkt Schritt 4 |
 | 3. Cache alt/leer | API abrufen → Cache **und** Fallback-Datei aktualisieren |
 | 4. API gestört (Timeout, DNS, 5xx, 429, 401, 403 …) | Wartezeit setzen, letzten Stand aus der Fallback-Datei ausliefern (`isStale = true`) |
-| 5. Server antwortet mit **404** | `null` – der Token ist ungültig oder der Inhalt ist nicht veröffentlicht. Der Vermerk wird für die Cache-TTL gecacht (kein erneuter HTTP-Aufruf), 404 wird nicht wiederholt |
+| 5. Server antwortet mit **404** | `null` – der Token ist ungültig oder der Inhalt ist nicht veröffentlicht. Die Fallback-Datei dieses Inhalts wird gelöscht (auch bei abgeschaltetem Fallback), eine spätere Störung liefert dafür nichts mehr aus dem Fallback. Der Vermerk wird für die Cache-TTL gecacht (kein erneuter HTTP-Aufruf), 404 wird nicht wiederholt |
 | 6. Kein Fallback vorhanden | `null`, die Komponente rendert den Slot |
 
 Der Unterschied zwischen 4 und 5 ist beabsichtigt: Bei einer **Störung** ist ein
@@ -605,6 +605,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
 ## Changelog
+
+### 1.7.0 (2026-12-15)
+
+- **Geändert:** Antwortet consentLaw mit 404, löscht der Resolver die Fallback-Datei dieses Inhalts. Bisher blieb der letzte Stand (bei Kundenstimmen und Jobs auch Personendaten Dritter) bis `consentlaw:flush` gespeichert. Gilt für alle Typen; eine spätere Störung liefert für diesen Inhalt nichts mehr aus dem Fallback (#3835).
 
 ### 1.6.0 (2026-12-15)
 
