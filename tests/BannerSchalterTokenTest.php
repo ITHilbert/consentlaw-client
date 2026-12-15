@@ -92,8 +92,8 @@ final class BannerSchalterTokenTest extends AppTestCase
 
         $this->assertSame(1, preg_match_all('/<button\b[^>]*>/i', $html, $treffer));
         $button = $treffer[0][0];
-        $this->assertSame(1, substr_count(strtolower($button), 'onclick='), 'genau ein onclick');
-        $this->assertStringContainsString('window.ConsentLaw.open()', $button);
+        $this->assertStringNotContainsStringIgnoringCase('onclick', $button, 'kein onclick (#3559)');
+        $this->assertStringContainsString('data-consentlaw-cookie-einstellungen', $button);
         $this->assertStringNotContainsString('alert(1)', $button);
         $this->assertStringNotContainsString('href=', $button);
         $this->assertStringContainsString('class="x"', $button);
