@@ -45,4 +45,13 @@ final class BannerReadmeTest extends TestCase
         $this->assertStringContainsString('banner.js', $readme);
         $this->assertSame(1, preg_match('/banner\.js[^\n]*consentLaw|consentLaw[^\n]*banner\.js/i', $readme), 'banner.js und consentLaw stehen in einem Satz/einer Zeile.');
     }
+
+    // AK7 (README zu AK5, #3559)
+    public function test_readme_nennt_datenattribut_ohne_inline_javascript(): void
+    {
+        $readme = $this->readme();
+
+        $this->assertMatchesRegularExpression('/`data-consentlaw-cookie-einstellungen`[^\n]*(Inline-JavaScript|onclick)/u', $readme);
+        $this->assertStringNotContainsString('eigenen Klick-Handler', $readme, 'Veralteter Satz zum eigenen onclick.');
+    }
 }

@@ -10,8 +10,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Feature banner-komponente, Aufgabe T2: `<x-consentlaw::cookie-einstellungen />` (AK5, AK6, AK8, Randfall 3).
  *
  * AK8: Das Element ist ein <button type="button"> ohne href (kein <a href="#">, kein javascript:).
- * AK5 gilt für die Schaltfläche: Text, Slot, Attribute, Aufruf von window.ConsentLaw.open()
- * nur, wenn window.ConsentLaw existiert.
+ * AK5 gilt für die Schaltfläche: Text, Slot, Attribute, Datenattribut data-consentlaw-cookie-einstellungen
+ * statt Inline-JavaScript (#3559).
  */
 final class CookieEinstellungenKomponenteTest extends AppTestCase
 {
@@ -55,28 +55,27 @@ final class CookieEinstellungenKomponenteTest extends AppTestCase
         $this->assertSame('Cookie-Einstellungen', trim(strip_tags($element)));
     }
 
-    // AK5
-    public function test_klick_ruft_window_consentlaw_open_auf(): void
+    // AK5 (#3559)
+    public function test_ak5_schaltflaeche_traegt_das_datenattribut_fuer_banner_js(): void
     {
         $this->aktiv();
 
-        $html = $this->rendere(self::LINK);
+        $start = $this->starttag($this->rendere(self::LINK));
 
-        $this->assertStringContainsString('window.ConsentLaw.open()', $html);
+        $this->assertMatchesRegularExpression('/\sdata-consentlaw-cookie-einstellungen(\s|=|>)/', $start, 'banner.js öffnet den Banner über dieses Attribut.');
     }
 
-    // AK5, Randfall 3
-    public function test_aufruf_ist_gegen_fehlendes_window_consentlaw_abgesichert(): void
+    // AK5 (#3559), Randfall 3
+    public function test_ak5_kein_inline_javascript_an_der_schaltflaeche(): void
     {
         $this->aktiv();
 
         $html = $this->rendere(self::LINK);
 
-        $this->assertSame(1, preg_match(
-            '/(window\.ConsentLaw\s*&&\s*window\.ConsentLaw\.open\(\)|if\s*\(\s*window\.ConsentLaw\s*\)\s*\{?\s*window\.ConsentLaw\.open\(\)|window\.ConsentLaw\s*\?\.\s*open\(\)|window\.ConsentLaw\s*!==?\s*undefined\s*(&&|\))\s*\{?\s*window\.ConsentLaw\.open\(\)|typeof\s+window\.ConsentLaw\s*!==?\s*[\'"]undefined[\'"]\s*(&&|\))\s*\{?\s*window\.ConsentLaw\.open\(\))/',
-            $html,
-        ), 'open() nur aufrufen, wenn window.ConsentLaw existiert (kein Aufruf ohne Prüfung).');
-        $this->assertStringNotContainsString('window.ConsentLaw.open()', preg_replace('/window\.ConsentLaw\s*&&\s*window\.ConsentLaw\.open\(\)|if\s*\(\s*window\.ConsentLaw[^)]*\)\s*\{?\s*window\.ConsentLaw\.open\(\)|typeof\s+window\.ConsentLaw[^;]*?window\.ConsentLaw\.open\(\)|window\.ConsentLaw\s*!==?\s*undefined[^;]*?window\.ConsentLaw\.open\(\)/', '', $html), 'Kein zweiter, ungeschützter Aufruf.');
+        $this->assertStringNotContainsStringIgnoringCase('onclick', $html, 'Kein onclick: wirkt sonst nicht bei CSP ohne unsafe-inline.');
+        $this->assertStringNotContainsString('window.ConsentLaw', $html, 'Kein Aufruf im HTML; banner.js übernimmt den Klick.');
+        $this->assertStringNotContainsStringIgnoringCase('javascript:', $html);
+        $this->assertDoesNotMatchRegularExpression('/<script\b/i', $html, 'Auch kein eigenes Script-Tag.');
     }
 
     // AK5, Randfall 3
@@ -86,7 +85,7 @@ final class CookieEinstellungenKomponenteTest extends AppTestCase
 
         $html = $this->rendere(self::LINK);
 
-        $this->assertStringContainsString('window.ConsentLaw.open()', $html, 'Gegenprobe: Der neue Aufruf ist da.');
+        $this->assertStringContainsString('data-consentlaw-cookie-einstellungen', $html, 'Gegenprobe: Die Schaltfläche ist da.');
         // einzelwort: Die Komponenten-Ausgabe ist nur Style und Button, der Begriff steht dort sonst nie.
         $this->assertStringNotContainsString('window.CookieScript', $html);
     }

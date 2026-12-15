@@ -156,7 +156,7 @@ Eine Schaltfläche (`<button type="button">`, kein Link), die den Banner erneut 
 </footer>
 ```
 
-Ist der Banner nicht aktiv, bleibt die Ausgabe der Schaltfläche ebenfalls leer. Die Attribute `onclick` und `href` werden an der Schaltfläche nicht übernommen (sie hat ihren eigenen Klick-Handler und ist kein Link); alle anderen Attribute wie `class` landen am `<button>`. Die Komponente bringt einen Stil mit, der die Schaltfläche wie einen Text-Link darstellt (einmal je Seite); Klassen des Hosts gehen vor und können ihn überschreiben.
+Ist der Banner nicht aktiv, bleibt die Ausgabe der Schaltfläche ebenfalls leer. Die Schaltfläche trägt das Attribut `data-consentlaw-cookie-einstellungen`, über das `banner.js` beim Klick den Banner öffnet; sie kommt ohne Inline-JavaScript (`onclick`) aus und wirkt darum auch bei einer Content-Security-Policy ohne `'unsafe-inline'`. Die Attribute `onclick` und `href` werden an der Schaltfläche nicht übernommen (sie ist kein Link); alle anderen Attribute wie `class` landen am `<button>`. Die Komponente bringt einen Stil mit, der die Schaltfläche wie einen Text-Link darstellt (einmal je Seite); Klassen des Hosts gehen vor und können ihn überschreiben.
 
 Mit dem Schalter `CONSENTLAW_BANNER_ENABLED` schaltet man beide Komponenten ab, z. B.
 solange noch ein anderes Consent-Tool läuft. Der Standard ist eingeschaltet; der Wert
@@ -566,6 +566,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
 ## Changelog
+
+### Unveröffentlicht
+
+- **Geändert:** `<x-consentlaw::cookie-einstellungen>` rendert die Schaltfläche ohne `onclick`, nur mit `data-consentlaw-cookie-einstellungen`; `banner.js` von consentLaw öffnet den Banner darüber. Damit wirkt sie auch bei einer CSP ohne `'unsafe-inline'` (#3559).
 
 ### 1.4.2 (2026-12-15)
 
