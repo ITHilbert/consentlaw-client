@@ -6,6 +6,7 @@
         'agb' => __('Allgemeine Geschäftsbedingungen'),
         'cookie-richtlinie' => __('Cookie-Richtlinie'),
         'avv' => __('Auftragsverarbeitungsvertrag'),
+        'widerrufsbelehrung' => __('Widerrufsbelehrung'),
     ];
     $pageTitle = $titles[$document->type] ?? ucfirst($document->type);
 @endphp

@@ -14,6 +14,7 @@ use ITHilbert\ConsentLaw\ConsentLawClient;
  * @method static \ITHilbert\ConsentLaw\Endpoints\DocumentEndpoint agb()
  * @method static \ITHilbert\ConsentLaw\Endpoints\DocumentEndpoint cookieRichtlinie()
  * @method static \ITHilbert\ConsentLaw\Endpoints\DocumentEndpoint avv()
+ * @method static \ITHilbert\ConsentLaw\Endpoints\DocumentEndpoint widerrufsbelehrung()
  * @method static \ITHilbert\ConsentLaw\Endpoints\DocumentEndpoint document(string $type)
  * @method static \ITHilbert\ConsentLaw\Endpoints\JobsEndpoint jobs()
  * @method static bool isConfigured()

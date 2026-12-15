@@ -93,6 +93,7 @@ return [
             'agb' => 'agb',
             'cookie-richtlinie' => 'cookie-richtlinie',
             'avv' => 'avv',
+            'widerrufsbelehrung' => 'widerrufsbelehrung',
             'jobs' => 'jobs',
         ],
     ],

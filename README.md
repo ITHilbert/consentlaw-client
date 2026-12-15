@@ -1,7 +1,7 @@
 # consentLaw Client
 
 Laravel-Client für die [consentLaw](https://www.consentlaw.eu)-API. Holt Rechtstexte
-(Impressum, Datenschutz, AGB, Cookie-Richtlinie, AVV) und Stellenangebote in ein
+(Impressum, Datenschutz, AGB, Cookie-Richtlinie, AVV, Widerrufsbelehrung) und Stellenangebote in ein
 beliebiges Laravel-Projekt – mit Cache und ausfallsicherem Fallback.
 
 ## Installation
@@ -43,6 +43,7 @@ Die Inhalte landen in **deinem** Layout, unter **deiner** URL:
 <x-consentlaw::agb />
 <x-consentlaw::cookie-richtlinie />
 <x-consentlaw::avv />
+<x-consentlaw::widerrufsbelehrung />  {{-- für Shops; nur Deutsch --}}
 
 {{-- oder generisch --}}
 <x-consentlaw::document type="impressum" />
@@ -101,6 +102,7 @@ ConsentLaw::jobs()->all();                   // Collection<Job>
 ConsentLaw::jobs()->current();               // ohne abgelaufene Fristen
 ConsentLaw::jobs()->find($id);               // ?Job
 
+ConsentLaw::widerrufsbelehrung()->content(); // Widerrufsbelehrung (nur Deutsch)
 ConsentLaw::locale('en')->agb()->content();  // andere Sprache
 ConsentLaw::isConfigured();                  // Token gesetzt?
 ```
@@ -116,8 +118,8 @@ Seiten zu kollidieren. Wer schnell starten will:
 CONSENTLAW_ROUTES_ENABLED=true
 ```
 
-Danach sind `/impressum`, `/datenschutz`, `/agb`, `/cookie-richtlinie`, `/avv`
-und `/jobs` erreichbar. Pfade, Middleware, Prefix und Layout sind in
+Danach sind `/impressum`, `/datenschutz`, `/agb`, `/cookie-richtlinie`, `/avv`,
+`/widerrufsbelehrung` und `/jobs` erreichbar. Pfade, Middleware, Prefix und Layout sind in
 `config/consentlaw.php` frei einstellbar:
 
 ```php
@@ -566,6 +568,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
 ## Changelog
+
+### 1.5.0 (2026-12-15)
+
+- **Neu:** Rechtstext-Typ `widerrufsbelehrung` für Kunden-Shops: `<x-consentlaw::widerrufsbelehrung />`, `ConsentLaw::widerrufsbelehrung()`, optionale Route `/widerrufsbelehrung` (Schlüssel `widerrufsbelehrung` in `consentlaw.routes.paths`). Nur Deutsch. `consentlaw:load` und `consentlaw:flush` behandeln den Typ mit; ohne Widerrufsbelehrung in consentLaw meldet `consentlaw:load` „nicht veröffentlicht“ als Hinweis (Exit 0). Wer `config/consentlaw.php` veröffentlicht hat und die fertigen Seiten nutzt, ergänzt den Pfad dort selbst (#3690).
 
 ### 1.4.4 (2026-12-15)
 

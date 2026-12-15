@@ -8,7 +8,10 @@ a) allgemein (jeder Shop mit Widerrufsbelehrung) · b) kein geändertes Verhalte
 Entscheidung: allgemein bauen, Minor 1.5.0. Solo (kleine Änderung, Rolle moderator „Dauerhaft frei“).
 
 ## Aufgaben
-- [ ] T1 (AK1–AK4) Tests `tests/WiderrufsbelehrungTest.php`, dann Typ, Methode, Komponente, Seitentitel, Config-Pfad, Facade-Doku, README, Changelog.
+- [x] T1 (AK1–AK4) Tests `tests/WiderrufsbelehrungTest.php`, dann Typ, Methode, Komponente, Seitentitel, Config-Pfad, Facade-Doku, README, Changelog.
 
 ## Stand
-Spec geschrieben, nächster Schritt Test.
+T1 gebaut (933 Tests grün); nächster Schritt Stapel-Review 1.4.4..HEAD, dann Merge und Release 1.5.0.
+
+## Hinweis
+Vier bestehende Tests zählten die Dokumenttypen fest (5 Dokumente + Jobs): `LoadCommandTest`, `NichtVeroeffentlichtCacheTest`, `StoerungsEventsTest` (2×). Laut Spec-Regel behandelt `consentlaw:load` den neuen Typ mit → Erwartung auf 6 Dokumente + Jobs nachgezogen, Prüfinhalt unverändert.
