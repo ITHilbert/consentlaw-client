@@ -567,7 +567,7 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 
 ## Changelog
 
-### Unveröffentlicht
+### 1.4.4 (2026-12-15)
 
 - **Fix:** `<x-consentlaw::cookie-einstellungen>` lässt `onclick` und `href` auch in anderer Schreibweise (`onClick`, `HREF`) weg; ein vom Host mitgegebenes `data-consentlaw-cookie-einstellungen` steht nicht doppelt am Button. README nennt die CSP-Grenze (`script-src` ja, Inline-Stil braucht `style-src`) (#3638).
 
