@@ -90,6 +90,35 @@ final class FallbackNach404Test extends AppTestCase
         $this->assertGreaterThan($aufrufeVorher, $this->anzahlAufrufe(), 'Vorbedingung: Die Störung kam von einem echten Abruf.');
     }
 
+    // AK11 – README (Ablauf, Zeile 5): Das Löschen passiert auch bei abgeschaltetem Fallback.
+    #[DataProvider('typen')]
+    public function test_404_loescht_die_fallback_datei_auch_bei_abgeschaltetem_fallback(string $typ): void
+    {
+        // Fallback-Datei mit früherem Inhalt entsteht über einen echten Abruf (Fallback an).
+        $this->api([$this->route($typ) => $this->payload($typ)]);
+        $this->abrufen($typ);
+        $dateien = $this->fallbackDateien();
+        $this->assertCount(1, $dateien, 'Vorbedingung: Erfolgreicher Abruf schreibt eine Fallback-Datei.');
+        $relativ = substr($dateien[0], strlen($this->basis));
+        $inhalt = (string) file_get_contents($dateien[0]);
+
+        // Neue App (löscht den Basisordner), Fallback per konfig() NACH dem Neubau aus,
+        // die frühere Datei liegt wieder am selben Ort.
+        $this->appNeuBauen('testing');
+        $this->konfig('fallback.enabled', false);
+        mkdir(dirname($this->basis.$relativ), 0777, true);
+        file_put_contents($this->basis.$relativ, $inhalt);
+        $this->assertTrue($this->fallbackEnthaeltMerkmal(), 'Vorbedingung: Die frühere Fallback-Datei liegt in der neuen App.');
+
+        $this->cacheAblaufenLassen();
+        $this->api([$this->route($typ) => 404]);
+        $this->abrufen($typ);
+
+        $this->assertGreaterThanOrEqual(1, $this->anzahlAufrufe(), 'Vorbedingung: Der Abruf fragt die API tatsächlich.');
+        $this->assertFalse($this->fallbackEnthaeltMerkmal(), 'Nach 404 darf der frühere Inhalt auch bei fallback.enabled=false in keiner Fallback-Datei stehen.');
+        $this->assertSame([], $this->fallbackDateien(), 'Die Fallback-Datei dieses Inhalts muss auch bei abgeschaltetem Fallback gelöscht sein.');
+    }
+
     private function route(string $typ): string
     {
         return '/api/'.$typ.'/';

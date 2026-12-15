@@ -19,6 +19,13 @@ interface FallbackStore
 
     public function get(string $key): ?FallbackEntry;
 
+    /**
+     * Löscht den Eintrag des Schlüssels; fehlt er, passiert nichts.
+     *
+     * Darf nicht werfen: Der ContentResolver ruft forget() bei jeder 404-Antwort
+     * auf (AK11 robustheit). Eine Exception würde aus „nicht veröffentlicht“
+     * einen Fehler machen. Speicherfehler fängt die Implementierung selbst ab.
+     */
     public function forget(string $key): void;
 
     public function flush(): void;
