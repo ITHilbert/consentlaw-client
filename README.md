@@ -615,6 +615,10 @@ Tokens auf; ohne das Interface funktioniert er unverändert, es wird nur nicht a
 
 ## Changelog
 
+### 1.8.1 (2026-12-15)
+
+- **Fix:** Fehler des Fallback-Speichers (Schreiben, Lesen, Löschen, Aufräumen) werden als Warnung geloggt statt still verschluckt (#3845).
+
 ### 1.8.0 (2026-12-15)
 
 - **Neu:** Nach einem Token-Wechsel löscht der nächste Abruf (Erfolg oder 404) die Fallback-Dateien früherer Tokens desselben Inhalts; eigene Speicher können es über `PrunableFallbackStore` anbieten (#3839).
