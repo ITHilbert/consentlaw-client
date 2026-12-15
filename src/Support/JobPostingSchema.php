@@ -92,7 +92,7 @@ final class JobPostingSchema
                     'postalCode' => $job->address->postalCode,
                     'addressLocality' => $job->address->addressLocality,
                     'addressCountry' => $job->address->addressCountry,
-                ]),
+                ], fn (?string $teil): bool => $teil !== null && $teil !== ''),
             ];
         }
 
