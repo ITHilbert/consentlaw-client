@@ -606,6 +606,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 
 ## Changelog
 
+### 1.7.1 (2026-12-15)
+
+- **Doku:** `FallbackStore::forget()` legt im PHPDoc fest, dass die Methode nicht wirft (der Resolver ruft sie bei jedem 404). Wer einen eigenen Fallback-Speicher bindet, fängt Speicherfehler dort selbst ab. Regressionstest: 404 löscht die Fallback-Datei auch bei `fallback.enabled=false` (#3838).
+
 ### 1.7.0 (2026-12-15)
 
 - **Geändert:** Antwortet consentLaw mit 404, löscht der Resolver die Fallback-Datei dieses Inhalts. Bisher blieb der letzte Stand (bei Kundenstimmen und Jobs auch Personendaten Dritter) bis `consentlaw:flush` gespeichert. Gilt für alle Typen; eine spätere Störung liefert für diesen Inhalt nichts mehr aus dem Fallback (#3835).
