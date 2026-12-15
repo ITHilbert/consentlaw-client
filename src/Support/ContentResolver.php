@@ -9,6 +9,7 @@ use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\Log;
 use ITHilbert\ConsentLaw\Contracts\FallbackStore;
+use ITHilbert\ConsentLaw\Contracts\PrunableFallbackStore;
 use ITHilbert\ConsentLaw\Contracts\Transport;
 use ITHilbert\ConsentLaw\Data\Abruf;
 use ITHilbert\ConsentLaw\Events\NotstandVeraltet;
@@ -22,13 +23,15 @@ use ITHilbert\ConsentLaw\Exceptions\ConsentLawResponseException;
  *   1. Cache frisch (TTL)?  → sofort ausliefern, kein HTTP-Request
  *      Vermerk „nicht veröffentlicht“ (404) frisch? → nichts ausliefern, kein HTTP-Request
  *   2. Sperrvermerk aktiv?  → kein HTTP-Request, direkt weiter zu 4.
- *   3. Sonst API abrufen    → Erfolg: Cache + Fallback-Datei aktualisieren
+ *   3. Sonst API abrufen    → Erfolg: Cache + Fallback-Datei aktualisieren,
+ *                             Fallback-Dateien früherer Tokens desselben Inhalts
+ *                             löschen (auch bei abgeschaltetem Fallback)
  *                           → 404: „nicht veröffentlicht“, nichts ausliefern,
  *                             Fallback-Datei des Inhalts löschen (auch bei
- *                             abgeschaltetem Fallback), Vermerk für die Dauer
- *                             der TTL setzen
+ *                             abgeschaltetem Fallback), ebenso die früherer
+ *                             Tokens, Vermerk für die Dauer der TTL setzen
  *                           → alles andere (Timeout, 5xx, 429, 401 …) gilt als Störung:
- *                             Sperrvermerk setzen, weiter zu 4.
+ *                             Sperrvermerk setzen, weiter zu 4. (nichts löschen)
  *   4. Störung              → letzten Stand aus dem Fallback ausliefern, sonst nichts
  *
  * Punkt 4 ist der Kern: Rechtstexte dürfen nicht von der Kundenseite
@@ -40,6 +43,10 @@ use ITHilbert\ConsentLaw\Exceptions\ConsentLawResponseException;
  * `cache.enabled` – er hängt nicht am Inhalts-Cache. Der 404-Vermerk dagegen
  * ist Teil des Inhalts-Caches: Er gilt nur bei `cache.enabled` und TTL > 0,
  * sonst fragt jeder Abruf die API.
+ *
+ * Aufräumen nach Token-Wechsel: Nur mit `$group` (Schlüssel ohne Token-Anteil) und
+ * nur, wenn der Fallback-Speicher `PrunableFallbackStore` umsetzt. Eigene Speicher
+ * ohne dieses Interface funktionieren unverändert, es wird dann nur nicht aufgeräumt.
  *
  * Störungsmeldung: Scheitert ein tatsächlicher Abruf (Punkt 3, kein 404), meldet der
  * Resolver das als Event – `RechtstextNichtLieferbar` (kein Fallback bzw. Fallback
@@ -68,8 +75,10 @@ final readonly class ContentResolver
      * @param  string  $typ  Inhaltstyp für Störungsmeldungen (z. B. 'impressum', 'jobs')
      * @param  string|null  $locale  angefragte Sprache für Störungsmeldungen
      * @param  array<string, scalar|null>  $query
+     * @param  string|null  $group  Schlüssel ohne Token-Anteil (z. B. 'agb.de'); gesetzt =
+     *                              Fallback-Einträge früherer Tokens werden aufgeräumt
      */
-    public function resolve(string $key, string $typ, ?string $locale, string $endpoint, array $query = []): Abruf
+    public function resolve(string $key, string $typ, ?string $locale, string $endpoint, array $query = [], ?string $group = null): Abruf
     {
         // 1. Frischer Cache-Treffer – ohne HTTP-Request.
         if ($this->cacheEnabled && $this->ttl > 0) {
@@ -106,6 +115,8 @@ final readonly class ContentResolver
                 $this->fallback->put($key, $payload);
             }
 
+            $this->frueheTokensAufraeumen($group, $key);
+
             return Abruf::aktuell($payload, $now);
         } catch (ConsentLawException $e) {
             if ($e instanceof ConsentLawResponseException && $e->status === 404) {
@@ -117,6 +128,7 @@ final readonly class ContentResolver
                 // Stand (bei Kundenstimmen und Jobs auch Personendaten Dritter) liegen
                 // bleibt und eine spätere Störung ihn nicht wieder ausliefert.
                 $this->fallback->forget($key);
+                $this->frueheTokensAufraeumen($group, $key);
 
                 Log::warning('[consentlaw] Inhalt nicht veröffentlicht (Server antwortete mit 404).', [
                     'key' => $key,
@@ -144,6 +156,14 @@ final readonly class ContentResolver
         $this->cache->forget($this->cacheKey($key));
         $this->cache->forget($this->nichtVeroeffentlichtKey($key));
         $this->cache->forget($this->sperreKey($key));
+    }
+
+    /** Löscht Fallback-Einträge desselben Inhalts unter früheren Tokens (AK12 robustheit). */
+    private function frueheTokensAufraeumen(?string $group, string $key): void
+    {
+        if ($group !== null && $this->fallback instanceof PrunableFallbackStore) {
+            $this->fallback->pruneGroup($group, $key);
+        }
     }
 
     private function beiStoerung(string $key, string $typ, ?string $locale, ConsentLawException $error): Abruf

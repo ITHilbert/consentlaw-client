@@ -1,6 +1,6 @@
 # fallback-token-3839 (#3839)
 
-Stand: Spec AK12 ergänzt, nächster Schritt test-writer
+Stand: T1 grün (FallbackTokenWechselTest 20/20, Paket-Suite 1010 OK), nächster Schritt abschliessen
 Bestehende Tests: tests/FallbackNach404Test.php, tests/KernablaufTest.php, tests/NichtVeroeffentlichtCacheTest.php
 
 ## Gehört in ein Paket für alle?
@@ -14,4 +14,4 @@ Bestehende Tests: tests/FallbackNach404Test.php, tests/KernablaufTest.php, tests
 - Neues optionales Interface `Contracts\PrunableFallbackStore` statt neuer Methode in `FallbackStore` — sonst Major für eigene Speicher. Zurück: Interface entfernen.
 - Aufräumen bei Erfolg und 404 auch bei `fallback.enabled=false` (wie AK11), nicht bei Störung.
 
-- [ ] T1 (AK12) [pro] Endpoints geben dem Resolver die Gruppe `<typ>[.<locale>]` mit; ContentResolver ruft bei Erfolg/404 `pruneGroup(gruppe, key)` am Store, falls er `PrunableFallbackStore` ist; FileFallbackStore löscht `<gruppe>.<ein Segment>.json` außer dem eigenen Key — Tests: tests/FallbackTokenWechselTest.php
+- [x] T1 (AK12) [pro] Endpoints geben dem Resolver die Gruppe `<typ>[.<locale>]` mit; ContentResolver ruft bei Erfolg/404 `pruneGroup(gruppe, key)` am Store, falls er `PrunableFallbackStore` ist; FileFallbackStore löscht `<gruppe>.<ein Segment>.json` außer dem eigenen Key — Tests: tests/FallbackTokenWechselTest.php

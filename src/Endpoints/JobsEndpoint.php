@@ -48,6 +48,7 @@ final readonly class JobsEndpoint
             locale: $this->locale,
             endpoint: "api/jobs/{$this->token}",
             query: ['locale' => $this->locale],
+            group: $this->gruppe(),
         );
 
         $jobs = $abruf->payload['jobs'] ?? [];
@@ -120,8 +121,12 @@ final readonly class JobsEndpoint
      */
     private function cacheKey(): string
     {
-        $parts = array_filter(['jobs', $this->locale, substr(sha1($this->token), 0, 8)]);
+        return $this->gruppe().'.'.substr(sha1($this->token), 0, 8);
+    }
 
-        return implode('.', $parts);
+    /** Schlüssel ohne Token-Anteil – fasst die Fallback-Einträge aller Tokens eines Inhalts zusammen. */
+    private function gruppe(): string
+    {
+        return implode('.', array_filter(['jobs', $this->locale]));
     }
 }

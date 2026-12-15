@@ -118,6 +118,7 @@ final readonly class TestimonialsEndpoint
             locale: $this->locale,
             endpoint: "api/testimonials/{$this->token}",
             query: ['locale' => $this->locale],
+            group: $this->gruppe(),
         );
     }
 
@@ -127,8 +128,12 @@ final readonly class TestimonialsEndpoint
      */
     private function cacheKey(): string
     {
-        $parts = array_filter(['testimonials', $this->locale, substr(sha1($this->token), 0, 8)]);
+        return $this->gruppe().'.'.substr(sha1($this->token), 0, 8);
+    }
 
-        return implode('.', $parts);
+    /** Schlüssel ohne Token-Anteil – fasst die Fallback-Einträge aller Tokens eines Inhalts zusammen. */
+    private function gruppe(): string
+    {
+        return implode('.', array_filter(['testimonials', $this->locale]));
     }
 }

@@ -43,6 +43,7 @@ final readonly class DocumentEndpoint
             locale: $this->locale,
             endpoint: "api/{$this->apiPath}/{$this->token}",
             query: ['locale' => $this->locale],
+            group: $this->gruppe(),
         );
 
         if ($abruf->payload === null) {
@@ -101,8 +102,12 @@ final readonly class DocumentEndpoint
      */
     private function cacheKey(): string
     {
-        $parts = array_filter([$this->type, $this->locale, substr(sha1($this->token), 0, 8)]);
+        return $this->gruppe().'.'.substr(sha1($this->token), 0, 8);
+    }
 
-        return implode('.', $parts);
+    /** Schlüssel ohne Token-Anteil – fasst die Fallback-Einträge aller Tokens eines Inhalts zusammen. */
+    private function gruppe(): string
+    {
+        return implode('.', array_filter([$this->type, $this->locale]));
     }
 }
