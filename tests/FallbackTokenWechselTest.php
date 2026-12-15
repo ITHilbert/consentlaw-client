@@ -191,7 +191,61 @@ final class FallbackTokenWechselTest extends AppTestCase
         $this->assertArrayNotHasKey($this->schluessel($typ, null, self::TOKEN_B), $speicher->eintraege);
     }
 
+    /** @return array<string, array{string, string|null, int|null}> */
+    public static function typSpracheAntwort(): array
+    {
+        $faelle = [];
+        foreach (self::typen() as $name => [$typ]) {
+            foreach ([null, 'de'] as $locale) {
+                foreach ([null, 404] as $status) {
+                    $faelle[$name.', '.($locale ?? 'ohne Locale').', '.($status ?? 'Erfolg')] = [$typ, $locale, $status];
+                }
+            }
+        }
+
+        return $faelle;
+    }
+
+    // AK12 – je Typ (auch Jobs/Kundenstimmen mit Locale), Erfolg und 404: nur die Datei
+    // desselben Inhalts (Typ + Sprache) des früheren Tokens geht, alle anderen bleiben.
+    #[DataProvider('typSpracheAntwort')]
+    public function test_abruf_raeumt_nur_typ_und_sprache_des_abgerufenen_inhalts(string $typ, ?string $locale, ?int $status): void
+    {
+        $andererTyp = $typ === 'agb' ? 'testimonials' : 'agb';
+        $this->api([
+            $this->route($typ) => $this->payload($typ, self::MERKMAL),
+            $this->route($andererTyp) => $this->payload($andererTyp, self::MERKMAL),
+        ]);
+        foreach ([null, 'de', 'en'] as $sprache) {
+            $this->abrufenIn($typ, $sprache);
+        }
+        $this->abrufenIn($andererTyp, null);
+        $this->assertCount(4, $this->fallbackDateien(), 'Vorbedingung: vier Fallback-Dateien unter Token A.');
+
+        $this->tokenWechseln();
+        $this->api([$this->route($typ) => $status ?? $this->payload($typ, 'Neu-B')]);
+        $aufrufeVorher = $this->anzahlAufrufe();
+        $this->abrufenIn($typ, $locale);
+
+        $this->assertGreaterThan($aufrufeVorher, $this->anzahlAufrufe(), 'Vorbedingung: Mit Token B wird tatsächlich abgerufen.');
+        $this->assertFileDoesNotExist($this->datei($typ, $locale, self::TOKEN), 'Die Datei desselben Inhalts unter Token A muss gelöscht sein.');
+        foreach (array_diff([null, 'de', 'en'], [$locale]) as $andereSprache) {
+            $this->assertFileExists($this->datei($typ, $andereSprache, self::TOKEN), 'Andere Sprache ('.($andereSprache ?? 'ohne Locale').') muss bleiben.');
+        }
+        $this->assertFileExists($this->datei($andererTyp, null, self::TOKEN), 'Anderer Typ muss bleiben.');
+    }
+
     // ── Helfer ───────────────────────────────────────────────────────────────
+
+    private function abrufenIn(string $typ, ?string $locale): void
+    {
+        $client = $this->client()->locale($locale);
+        match ($typ) {
+            'agb' => $client->agb()->get(),
+            'jobs' => $client->jobs()->all(),
+            'testimonials' => $client->testimonials()->all(),
+        };
+    }
 
     private function schreibeUnterTokenA(string $typ): void
     {
