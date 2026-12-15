@@ -567,7 +567,7 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 
 ## Changelog
 
-### Unveröffentlicht
+### 1.4.2 (2026-12-15)
 
 - **Fix:** Ein Adressteil `"0"` (z. B. Postleitzahl oder Hausnummer) bleibt im JSON-LD `JobPosting` (`jobLocation.address`) erhalten; nur leere Teile entfallen (#3598).
 
