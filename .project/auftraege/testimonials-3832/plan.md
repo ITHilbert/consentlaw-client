@@ -13,7 +13,7 @@ Entscheidung: allgemein bauen, Minor 1.6.0. Moderator-Ablauf (test-writer → co
 - Der Task-Text „wartet, bis consentLaw live ist“ betrifft den Einsatz in Apps, nicht den Bau: die Komponente bleibt bis dahin leer (404 → kein Inhalt).
 
 ## Aufgaben
-- [ ] T1 [pro] (AK1–AK7) Tests `tests/TestimonialsTest.php`, dann `Data/Testimonial`, `Endpoints/TestimonialsEndpoint`, `ConsentLawClient::testimonials()`, `flush`, `KomponentenInhalt::testimonials()`, Komponente `testimonials.blade.php`, `NeuLadenController` Typ, Facade-Doku, README, Changelog.
+- [x] T1 [pro] (AK1–AK7) Tests `tests/TestimonialsTest.php`, dann `Data/Testimonial`, `Endpoints/TestimonialsEndpoint`, `ConsentLawClient::testimonials()`, `flush`, `KomponentenInhalt::testimonials()`, Komponente `testimonials.blade.php`, `NeuLadenController` Typ, Facade-Doku, README, Changelog.
 
 ## Stand
-Spec und Plan geschrieben; nächster Schritt test-writer.
+T1 gebaut, Review 1 muss (ungültiges Datum → 500) und 1 sollte (Doppelabruf) behoben mit Regressionstests (980 Tests grün); Rest-Funde #3834 (Log-Drosselung), #3835 (Fallback nach 404). Nächster Schritt: Merge, Release 1.6.0, Host-Submodul.

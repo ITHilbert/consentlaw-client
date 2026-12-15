@@ -39,22 +39,49 @@ final readonly class TestimonialsEndpoint
     public function abrufen(): Abrufergebnis
     {
         $abruf = $this->abruf();
+
+        return new Abrufergebnis($abruf->status, self::stimmenAus($abruf), stand: $abruf->fetchedAt);
+    }
+
+    /** Pflichthinweis zur Echtheit der Stimmen; null, wenn er fehlt oder leer ist. */
+    public function echtheitHinweis(): ?string
+    {
+        return self::hinweisAus($this->abruf());
+    }
+
+    /**
+     * Stimmen und Echtheitshinweis aus genau einem Abruf (ein Rendern = ein
+     * API-Aufruf, auch bei abgeschaltetem Cache).
+     *
+     * @return array{stimmen: Collection<int, Testimonial>, hinweis: ?string}
+     */
+    public function stimmenMitHinweis(): array
+    {
+        $abruf = $this->abruf();
+
+        return ['stimmen' => self::stimmenAus($abruf), 'hinweis' => self::hinweisAus($abruf)];
+    }
+
+    /**
+     * @return Collection<int, Testimonial>
+     */
+    private static function stimmenAus(Abruf $abruf): Collection
+    {
         $stimmen = $abruf->payload['testimonials'] ?? [];
 
         if (! is_array($stimmen)) {
             $stimmen = [];
         }
 
-        return new Abrufergebnis($abruf->status, collect($stimmen)
+        return collect($stimmen)
             ->filter(static fn (mixed $row): bool => is_array($row))
             ->map(static fn (array $row): Testimonial => Testimonial::fromApi($row))
-            ->values(), stand: $abruf->fetchedAt);
+            ->values();
     }
 
-    /** Pflichthinweis zur Echtheit der Stimmen; null, wenn er fehlt oder leer ist. */
-    public function echtheitHinweis(): ?string
+    private static function hinweisAus(Abruf $abruf): ?string
     {
-        $hinweis = $this->abruf()->payload['echtheit_hinweis'] ?? null;
+        $hinweis = $abruf->payload['echtheit_hinweis'] ?? null;
 
         if (! is_string($hinweis)) {
             return null;

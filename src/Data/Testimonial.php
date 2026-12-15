@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ITHilbert\ConsentLaw\Data;
 
 use Carbon\CarbonImmutable;
+use Carbon\Exceptions\InvalidFormatException;
 
 /**
  * Eine Kundenstimme aus consentLaw (`GET /api/testimonials/{token}`).
@@ -63,11 +64,15 @@ final readonly class Testimonial
 
     private static function datum(mixed $value): ?CarbonImmutable
     {
-        if (! is_string($value) || $value === '') {
+        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
             return null;
         }
 
-        $datum = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+        try {
+            $datum = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+        } catch (InvalidFormatException) {
+            return null;
+        }
 
         if ($datum === null || $datum->format('Y-m-d') !== $value) {
             return null;

@@ -71,6 +71,27 @@ final class TestimonialsTest extends AppTestCase
         $this->assertSame($erwartet, $stimme->sterne);
     }
 
+    /** @return array<string, array{0: string}> */
+    public static function ungueltigeDaten(): array
+    {
+        return [
+            'ISO mit Uhrzeit' => ['2026-11-02T10:00:00Z'],
+            'deutsches Format' => ['02.11.2026'],
+            'Monat und Tag ausserhalb' => ['2026-13-45'],
+            'kein Datum' => ['abc'],
+        ];
+    }
+
+    // AK7 (Regression #3832-Prüfung: datum „als Datum oder null“, nie Exception)
+    #[DataProvider('ungueltigeDaten')]
+    public function test_ak7_from_api_macht_ungueltiges_datum_zu_null(string $roh): void
+    {
+        $stimme = Testimonial::fromApi(['id' => 1, 'name' => 'N', 'firma' => null, 'text' => 'T', 'sterne' => null, 'datum' => $roh]);
+
+        $this->assertNull($stimme->datum);
+        $this->assertSame('N', $stimme->name);
+    }
+
     // AK7
     public function test_ak7_echtheit_hinweis_liefert_den_hinweis(): void
     {

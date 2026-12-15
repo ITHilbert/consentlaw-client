@@ -62,8 +62,7 @@ final class KomponentenInhalt
     public function testimonials(?string $locale): array
     {
         try {
-            $endpoint = $this->client($locale)->testimonials();
-            $stimmen = $endpoint->all();
+            ['stimmen' => $stimmen, 'hinweis' => $hinweis] = $this->client($locale)->testimonials()->stimmenMitHinweis();
         } catch (MissingTokenException) {
             $this->warnen();
 
@@ -73,8 +72,6 @@ final class KomponentenInhalt
         if ($stimmen->isEmpty()) {
             return ['stimmen' => $stimmen, 'hinweis' => null];
         }
-
-        $hinweis = $endpoint->echtheitHinweis();
 
         if ($hinweis === null) {
             $this->logger->warning('[consentlaw] echtheit_hinweis fehlt – Kundenstimmen werden nicht angezeigt.');

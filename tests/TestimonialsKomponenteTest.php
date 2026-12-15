@@ -55,6 +55,43 @@ final class TestimonialsKomponenteTest extends AppTestCase
         $this->assertStringNotContainsString('01.01.1970', $html);
     }
 
+    // AK1 (Regression #3832-Prüfung: Cache abgeschaltet → ein Render, ein Abruf)
+    public function test_ak1_ohne_cache_ruft_ein_rendern_die_api_genau_einmal_ab(): void
+    {
+        $this->appNeuBauen('testing', ['cache' => ['enabled' => false, 'store' => null, 'ttl' => 0, 'prefix' => 'consentlaw']]);
+        $this->api(['/api/testimonials/' => $this->testimonialsPayload()]);
+
+        $html = $this->rendere('<x-consentlaw::testimonials />');
+
+        $this->assertStringContainsString('Anna Muster', $html, 'Gegenprobe: Stimme wird angezeigt.');
+        $this->assertStringContainsString(self::HINWEIS, $html, 'Gegenprobe: Hinweis wird angezeigt.');
+        $this->assertCount(1, $this->testimonialsAufrufe());
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function ungueltigeDaten(): array
+    {
+        return [
+            'ISO mit Uhrzeit' => ['2026-11-02T10:00:00Z'],
+            'deutsches Format' => ['02.11.2026'],
+            'Monat und Tag ausserhalb' => ['2026-13-45'],
+            'kein Datum' => ['abc'],
+        ];
+    }
+
+    // AK1 (Regression #3832-Prüfung: ungültiges datum → Stimme ohne Datum, kein 500)
+    #[DataProvider('ungueltigeDaten')]
+    public function test_ak1_ungueltiges_datum_rendert_die_stimme_ohne_datum(string $roh): void
+    {
+        $this->api(['/api/testimonials/' => $this->testimonialsPayload(['datum' => $roh])]);
+
+        $html = $this->rendere('<x-consentlaw::testimonials />');
+
+        $this->assertStringContainsString('Anna Muster', $html, 'Gegenprobe: Die Stimme wird angezeigt.');
+        $this->assertStringNotContainsString('<time', $html);
+        $this->assertDoesNotMatchRegularExpression('/\d{2}\.\d{2}\.\d{4}/', $html);
+    }
+
     // AK2
     public function test_ak2_hinweis_steht_maskiert_unter_den_stimmen(): void
     {
