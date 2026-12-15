@@ -17,6 +17,7 @@ use ITHilbert\ConsentLaw\ConsentLawClient;
  * @method static \ITHilbert\ConsentLaw\Endpoints\DocumentEndpoint widerrufsbelehrung()
  * @method static \ITHilbert\ConsentLaw\Endpoints\DocumentEndpoint document(string $type)
  * @method static \ITHilbert\ConsentLaw\Endpoints\JobsEndpoint jobs()
+ * @method static \ITHilbert\ConsentLaw\Endpoints\TestimonialsEndpoint testimonials()
  * @method static bool isConfigured()
  * @method static void flush()
  *

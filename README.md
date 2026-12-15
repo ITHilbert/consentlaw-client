@@ -1,7 +1,7 @@
 # consentLaw Client
 
 Laravel-Client für die [consentLaw](https://www.consentlaw.eu)-API. Holt Rechtstexte
-(Impressum, Datenschutz, AGB, Cookie-Richtlinie, AVV, Widerrufsbelehrung) und Stellenangebote in ein
+(Impressum, Datenschutz, AGB, Cookie-Richtlinie, AVV, Widerrufsbelehrung), Stellenangebote und Kundenstimmen in ein
 beliebiges Laravel-Projekt – mit Cache und ausfallsicherem Fallback.
 
 ## Installation
@@ -50,6 +50,9 @@ Die Inhalte landen in **deinem** Layout, unter **deiner** URL:
 
 {{-- Stellenangebote (inkl. Schema.org JobPosting für Google for Jobs) --}}
 <x-consentlaw::jobs />
+
+{{-- Kundenstimmen (mit Hinweis zur Echtheit, siehe „Kundenstimmen“) --}}
+<x-consentlaw::testimonials />
 ```
 
 Ist kein Inhalt verfügbar, rendert `<x-consentlaw::jobs>` ohne eigenen Slot den Standardtext
@@ -89,6 +92,37 @@ Andere Sprache:
 <x-consentlaw::impressum locale="en" />
 ```
 
+### Kundenstimmen
+
+`<x-consentlaw::testimonials />` zeigt die in consentLaw gepflegten Kundenstimmen der Domain
+(`GET /api/testimonials/{token}`). Je Stimme erscheinen Text, Name und – nur wenn gesetzt – Firma,
+Datum (`d.m.Y`) und Sterne (1–5, mit Text-Alternative „4 von 5 Sternen“). Name, Firma und Text
+werden maskiert ausgegeben, Zeilenumbrüche im Text werden zu `<br>`.
+
+```blade
+<x-consentlaw::testimonials />
+<x-consentlaw::testimonials locale="en" class="meine-stimmen" />
+
+<x-consentlaw::testimonials>
+    <p>Noch keine Kundenstimmen.</p>
+</x-consentlaw::testimonials>
+```
+
+Props: `locale` (Standard `null`), `class` (Standard `consentlaw-testimonials`). Markup:
+`<figure class="consentlaw-testimonial">` mit `<blockquote>` und `<figcaption>`, darunter
+`<p class="consentlaw-testimonials__hinweis">`.
+
+**Pflichthinweis (§ 5b Abs. 3 UWG):** Unter den Stimmen steht der Hinweis aus consentLaw
+(`echtheit_hinweis`), ob und wie die Echtheit der Bewertungen sichergestellt wird. Fehlt er
+(leer oder `null`), zeigt die Komponente **keine** Stimmen, sondern den Slot bzw. nichts, und
+schreibt die Warnung `[consentlaw] echtheit_hinweis fehlt – Kundenstimmen werden nicht angezeigt.`
+ins Log. Kein 404, keine Stimmen oder kein Token → Slot bzw. leere Ausgabe.
+
+Bewusst **ohne** Schema.org-Markup (kein `AggregateRating`, kein JSON-LD) und ohne Etikett wie
+„verifiziert“. `consentlaw:load` ruft Kundenstimmen nicht ab (Apps ohne Stimmen bekämen sonst eine
+Warnung „nicht veröffentlicht“); `consentlaw:flush` und der Button „Neu laden“ (Typ `testimonials`)
+behandeln sie mit.
+
 ### Programmatisch
 
 ```php
@@ -101,6 +135,9 @@ ConsentLaw::datenschutz()->exists();         // bool
 ConsentLaw::jobs()->all();                   // Collection<Job>
 ConsentLaw::jobs()->current();               // ohne abgelaufene Fristen
 ConsentLaw::jobs()->find($id);               // ?Job
+
+ConsentLaw::testimonials()->all();           // Collection<Testimonial> (id, name, firma, text, sterne, datum)
+ConsentLaw::testimonials()->echtheitHinweis(); // ?string – Pflichthinweis zur Echtheit
 
 ConsentLaw::widerrufsbelehrung()->content(); // Widerrufsbelehrung (nur Deutsch)
 ConsentLaw::locale('en')->agb()->content();  // andere Sprache
@@ -354,7 +391,7 @@ Config gecacht, nach jeder Änderung `php artisan config:clear` ausführen (bzw.
 `config:cache`).
 
 Mit gesetztem Schalter erscheint **über** jeder Dokument-Komponente (`<x-consentlaw::impressum />`,
-`<x-consentlaw::document />` …) und über `<x-consentlaw::jobs />` ein Button „Neu laden“
+`<x-consentlaw::document />` …), über `<x-consentlaw::jobs />` und `<x-consentlaw::testimonials />` ein Button „Neu laden“
 (auch, wenn gerade kein Inhalt oder ein Slot-Fallback angezeigt wird). Ein Klick holt genau
 diesen Typ frisch von consentLaw (Cache und Wartezeit nach einer Störung werden umgangen,
 Fallback-Datei wird aktualisiert) und leitet auf die vorherige Seite zurück. Eine Störung
@@ -568,6 +605,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
 ## Changelog
+
+### 1.6.0 (2026-12-15)
+
+- **Neu:** Kundenstimmen aus consentLaw: `<x-consentlaw::testimonials />` und `ConsentLaw::testimonials()` (`all()`, `echtheitHinweis()`, `abrufen()`, `neuLaden()`, `forget()`) mit Datenobjekt `Testimonial`. Stimmen erscheinen nur zusammen mit dem Hinweis zur Echtheit (§ 5b Abs. 3 UWG); fehlt er, bleibt die Komponente leer und warnt im Log. Kein Schema.org-Markup. `consentlaw:flush` und „Neu laden“ (Typ `testimonials`) behandeln den Typ mit, `consentlaw:load` bleibt unverändert (#3832).
 
 ### 1.5.0 (2026-12-15)
 

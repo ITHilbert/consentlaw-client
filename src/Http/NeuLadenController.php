@@ -22,6 +22,8 @@ final class NeuLadenController
 {
     public const JOBS = 'jobs';
 
+    public const TESTIMONIALS = 'testimonials';
+
     private const LOCALE_MUSTER = '/^[a-z]{2}([_-][A-Za-z]{2})?$/D';
 
     public function __construct(
@@ -38,13 +40,17 @@ final class NeuLadenController
 
         $istDokument = array_key_exists($typ, ConsentLawClient::DOCUMENT_TYPES);
 
-        abort_unless($istDokument || $typ === self::JOBS, 404);
+        abort_unless($istDokument || in_array($typ, [self::JOBS, self::TESTIMONIALS], true), 404);
 
         $locale = $this->locale($request);
         $client = $locale === null ? $this->client : $this->client->locale($locale);
 
         try {
-            $ergebnis = $istDokument ? $client->document($typ)->neuLaden() : $client->jobs()->neuLaden();
+            $ergebnis = match (true) {
+                $istDokument => $client->document($typ)->neuLaden(),
+                $typ === self::TESTIMONIALS => $client->testimonials()->neuLaden(),
+                default => $client->jobs()->neuLaden(),
+            };
             $rueckmeldung = $this->rueckmeldung->aus($ergebnis);
         } catch (MissingTokenException) {
             $rueckmeldung = $this->rueckmeldung->keinToken();
