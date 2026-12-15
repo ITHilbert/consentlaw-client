@@ -567,7 +567,7 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 
 ## Changelog
 
-### Unveröffentlicht
+### 1.4.3 (2026-12-15)
 
 - **Geändert:** `<x-consentlaw::cookie-einstellungen>` rendert die Schaltfläche ohne `onclick`, nur mit `data-consentlaw-cookie-einstellungen`; `banner.js` von consentLaw öffnet den Banner darüber. Damit wirkt sie auch bei einer CSP ohne `'unsafe-inline'` (#3559).
 
