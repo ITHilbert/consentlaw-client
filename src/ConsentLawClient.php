@@ -30,6 +30,7 @@ class ConsentLawClient
         'agb' => 'agb',
         'cookie-richtlinie' => 'cookie-richtlinie',
         'avv' => 'avv',
+        'widerrufsbelehrung' => 'widerrufsbelehrung',
     ];
 
     public function __construct(
@@ -73,6 +74,11 @@ class ConsentLawClient
     public function avv(): DocumentEndpoint
     {
         return $this->document('avv');
+    }
+
+    public function widerrufsbelehrung(): DocumentEndpoint
+    {
+        return $this->document('widerrufsbelehrung');
     }
 
     /**

@@ -37,7 +37,7 @@ final class LoadCommandTest extends AppTestCase
         [$code, $ausgabe] = $this->fuehreAus(ConsentLawLoadCommand::class);
 
         $this->assertSame(0, $code, $ausgabe);
-        $this->assertCount(6, $this->fallbackDateien(), 'Fallback-Dateien für 5 Dokumente und die Jobs erwartet.');
+        $this->assertCount(7, $this->fallbackDateien(), 'Fallback-Dateien für 6 Dokumente und die Jobs erwartet.');
     }
 
     // AK7

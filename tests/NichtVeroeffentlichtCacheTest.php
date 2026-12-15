@@ -282,6 +282,6 @@ final class NichtVeroeffentlichtCacheTest extends AppTestCase
         $this->assertDoesNotMatchRegularExpression('/jobs.*nicht veröffentlicht/u', $ausgabe, $ausgabe);
         $this->assertMatchesRegularExpression('/agb: \d+ Zeichen/u', $ausgabe);
         $this->assertMatchesRegularExpression('/jobs: 1 Stellenangebote/u', $ausgabe);
-        $this->assertCount(6, $this->fallbackDateien());
+        $this->assertCount(7, $this->fallbackDateien());
     }
 }

@@ -119,7 +119,7 @@ final class StoerungsEventsTest extends AppTestCase
         $typen = array_map(static fn (object $e): string => $e->typ, $this->davon($events, self::NICHT_LIEFERBAR));
         sort($typen);
         $this->assertSame(1, $code);
-        $this->assertSame(['agb', 'avv', 'cookie-richtlinie', 'datenschutz', 'impressum', 'jobs'], $typen);
+        $this->assertSame(['agb', 'avv', 'cookie-richtlinie', 'datenschutz', 'impressum', 'jobs', 'widerrufsbelehrung'], $typen);
     }
 
     // AK1
@@ -332,6 +332,6 @@ final class StoerungsEventsTest extends AppTestCase
         [$code, $ausgabe] = $this->fuehreAus(ConsentLawLoadCommand::class);
 
         $this->assertSame(0, $code, "Der Fallback liefert – Exit-Code unverändert.\n{$ausgabe}");
-        $this->assertCount(6, $this->davon($events, self::NOTSTAND), 'Je Typ (5 Dokumente + Jobs) ein Event.');
+        $this->assertCount(7, $this->davon($events, self::NOTSTAND), 'Je Typ (6 Dokumente + Jobs) ein Event.');
     }
 }
