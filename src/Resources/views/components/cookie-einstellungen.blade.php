@@ -3,5 +3,5 @@
 @once
 <style>:where(button[data-consentlaw-cookie-einstellungen]) { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }</style>
 @endonce
-<button type="button" data-consentlaw-cookie-einstellungen {{ $attributes->except(['onclick', 'href']) }}>{{ $slot->isEmpty() ? 'Cookie-Einstellungen' : $slot }}</button>
+<button type="button" data-consentlaw-cookie-einstellungen {{ $attributes->filter(fn ($wert, $name) => ! in_array(strtolower((string) $name), ['onclick', 'href', 'data-consentlaw-cookie-einstellungen'], true)) }}>{{ $slot->isEmpty() ? 'Cookie-Einstellungen' : $slot }}</button>
 @endif

@@ -54,4 +54,13 @@ final class BannerReadmeTest extends TestCase
         $this->assertMatchesRegularExpression('/`data-consentlaw-cookie-einstellungen`[^\n]*(Inline-JavaScript|onclick)/u', $readme);
         $this->assertStringNotContainsString('eigenen Klick-Handler', $readme, 'Veralteter Satz zum eigenen onclick.');
     }
+
+    // AK7 (README zu AK5/AK9, #3638)
+    public function test_readme_grenzt_csp_auf_script_src_ein_und_nennt_style_src(): void
+    {
+        $readme = $this->readme();
+
+        $this->assertMatchesRegularExpression('/`data-consentlaw-cookie-einstellungen`[^\n]*`script-src`/u', $readme);
+        $this->assertMatchesRegularExpression('/`style-src`[^\n]*(Stil|Klasse)/u', $readme);
+    }
 }

@@ -99,6 +99,36 @@ final class BannerSchalterTokenTest extends AppTestCase
         $this->assertStringContainsString('class="x"', $button);
     }
 
+    // AK12 (#3638)
+    public function test_ak12_onclick_und_href_in_anderer_schreibweise_werden_nicht_uebernommen(): void
+    {
+        $this->mitToken();
+        $this->konfig('banner.enabled', true);
+
+        $html = $this->rendere('<x-consentlaw::cookie-einstellungen onClick="alert(1)" ONCLICK="alert(2)" HREF="#x" Href="#y" class="x" />');
+
+        $this->assertSame(1, preg_match_all('/<button\b[^>]*>/i', $html, $treffer));
+        $button = $treffer[0][0];
+        $this->assertStringNotContainsStringIgnoringCase('onclick', $button);
+        $this->assertStringNotContainsStringIgnoringCase('href', $button);
+        $this->assertStringNotContainsString('alert(', $button);
+        $this->assertStringContainsString('class="x"', $button);
+    }
+
+    // AK12 (#3638)
+    public function test_ak12_datenattribut_steht_genau_einmal_auch_wenn_der_host_es_mitgibt(): void
+    {
+        $this->mitToken();
+        $this->konfig('banner.enabled', true);
+
+        $html = $this->rendere('<x-consentlaw::cookie-einstellungen data-consentlaw-cookie-einstellungen="x" DATA-CONSENTLAW-COOKIE-EINSTELLUNGEN="y" class="x" />');
+
+        $this->assertSame(1, preg_match_all('/<button\b[^>]*>/i', $html, $treffer));
+        $button = $treffer[0][0];
+        $this->assertSame(1, substr_count(strtolower($button), 'data-consentlaw-cookie-einstellungen'));
+        $this->assertStringContainsString('class="x"', $button);
+    }
+
     // AK7 (README zu AK10, AK12)
     public function test_ak7_readme_nennt_schalterwerte_und_gefilterte_attribute(): void
     {
