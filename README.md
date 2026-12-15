@@ -156,7 +156,7 @@ Eine Schaltfläche (`<button type="button">`, kein Link), die den Banner erneut 
 </footer>
 ```
 
-Ist der Banner nicht aktiv, bleibt die Ausgabe der Schaltfläche ebenfalls leer. Die Schaltfläche trägt das Attribut `data-consentlaw-cookie-einstellungen`, über das `banner.js` beim Klick den Banner öffnet; sie kommt ohne Inline-JavaScript (`onclick`) aus und wirkt darum auch bei einer Content-Security-Policy ohne `'unsafe-inline'`. Die Attribute `onclick` und `href` werden an der Schaltfläche nicht übernommen (sie ist kein Link); alle anderen Attribute wie `class` landen am `<button>`. Die Komponente bringt einen Stil mit, der die Schaltfläche wie einen Text-Link darstellt (einmal je Seite); Klassen des Hosts gehen vor und können ihn überschreiben.
+Ist der Banner nicht aktiv, bleibt die Ausgabe der Schaltfläche ebenfalls leer. Die Schaltfläche trägt das Attribut `data-consentlaw-cookie-einstellungen`, über das `banner.js` beim Klick den Banner öffnet; sie kommt ohne Inline-JavaScript (`onclick`) aus und wirkt darum auch bei einer Content-Security-Policy ohne `'unsafe-inline'` in `script-src`. Erlaubt die CSP unter `style-src` kein `'unsafe-inline'`, blockiert der Browser den mitgelieferten Inline-Stil: Die Schaltfläche funktioniert weiter, sieht aber wie ein normaler Button aus – dann eine eigene Klasse des Hosts setzen. Die Attribute `onclick` und `href` werden an der Schaltfläche nicht übernommen, auch nicht in anderer Schreibweise wie `onClick` (sie ist kein Link); alle anderen Attribute wie `class` landen am `<button>`. Die Komponente bringt einen Stil mit, der die Schaltfläche wie einen Text-Link darstellt (einmal je Seite); Klassen des Hosts gehen vor und können ihn überschreiben.
 
 Mit dem Schalter `CONSENTLAW_BANNER_ENABLED` schaltet man beide Komponenten ab, z. B.
 solange noch ein anderes Consent-Tool läuft. Der Standard ist eingeschaltet; der Wert
@@ -566,6 +566,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 ```
 
 ## Changelog
+
+### Unveröffentlicht
+
+- **Fix:** `<x-consentlaw::cookie-einstellungen>` lässt `onclick` und `href` auch in anderer Schreibweise (`onClick`, `HREF`) weg; ein vom Host mitgegebenes `data-consentlaw-cookie-einstellungen` steht nicht doppelt am Button. README nennt die CSP-Grenze (`script-src` ja, Inline-Stil braucht `style-src`) (#3638).
 
 ### 1.4.3 (2026-12-15)
 
