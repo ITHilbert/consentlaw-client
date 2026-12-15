@@ -567,6 +567,10 @@ $this->app->singleton(FallbackStore::class, DatabaseFallbackStore::class);
 
 ## Changelog
 
+### Unveröffentlicht
+
+- **Fix:** Ein Adressteil `"0"` (z. B. Postleitzahl oder Hausnummer) bleibt im JSON-LD `JobPosting` (`jobLocation.address`) erhalten; nur leere Teile entfallen (#3598).
+
 ### 1.4.1 (2026-12-14)
 
 - **Fix:** `CONSENTLAW_BANNER_ENABLED=off`/`no`/`0` schalten Banner und Schaltfläche jetzt aus (vorher blieben sie an); nicht erkennbare Werte lassen den Banner wie bisher an (#3507).

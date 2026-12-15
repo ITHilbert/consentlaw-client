@@ -258,6 +258,21 @@ final class JobGoogleSchemaOrtGehaltTest extends AppTestCase
         ], $schema['jobLocation']['address']);
     }
 
+    // AK11, Regression #3598: ein Adressteil „0“ ist ein Wert und bleibt im Schema.
+    public function test_adressteil_null_als_text_bleibt_im_schema(): void
+    {
+        $schema = $this->schemaAusApi(['work_location' => 'vor_ort', 'address' => [
+            'street_address' => '0', 'postal_code' => '0', 'address_locality' => 'Kiel', 'address_country' => null,
+        ]]);
+
+        $this->assertSame([
+            '@type' => 'PostalAddress',
+            'streetAddress' => '0',
+            'postalCode' => '0',
+            'addressLocality' => 'Kiel',
+        ], $schema['jobLocation']['address']);
+    }
+
     // AK11
     public function test_adresse_gewinnt_gegen_den_freitext_ort(): void
     {
