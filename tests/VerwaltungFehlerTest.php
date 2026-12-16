@@ -51,6 +51,12 @@ final class VerwaltungFehlerTest extends AppTestCase
     }
 
     /** @return array<string, array{string, mixed}> */
+    public static function verboten(): array
+    {
+        return self::jeMethode(['403' => 403]);
+    }
+
+    /** @return array<string, array{string, mixed}> */
     public static function nichtGefunden(): array
     {
         return self::jeMethode(['404' => 404]);
@@ -60,6 +66,18 @@ final class VerwaltungFehlerTest extends AppTestCase
     public static function stoerungen(): array
     {
         return self::jeMethode(['Verbindungsfehler' => self::STOERUNG, '429' => 429, '500' => 500, '503' => 503]);
+    }
+
+    /** @return array<string, array{string, mixed}> */
+    public static function wiederholbareStoerungen(): array
+    {
+        return self::jeMethode(['Verbindungsfehler' => self::STOERUNG, '503' => 503]);
+    }
+
+    /** @return array<string, array{string, mixed}> */
+    public static function nieWiederholt(): array
+    {
+        return self::jeMethode(['401' => 401, '403' => 403, '429' => 429]);
     }
 
     /** @return array<string, array{string, array<string, mixed>}> */
@@ -202,6 +220,58 @@ final class VerwaltungFehlerTest extends AppTestCase
         $e = $this->fange($methode);
 
         $this->assertInstanceOf(VerwaltungZugriffVerweigertException::class, $e, 'Vorbedingung: der Ersatz-Fake greift.');
+        $this->assertOhneToken($e);
+    }
+
+    // AK8 – Störungen werden nach consentlaw.http.retries wiederholt (1 + 2 Anfragen)
+    #[DataProvider('wiederholbareStoerungen')]
+    public function test_stoerung_wird_nach_retries_wiederholt(string $methode, mixed $antwort): void
+    {
+        $this->konfig('http.retries', 2);
+        $this->konfig('http.retry_delay', 0);
+        $this->verwaltungsApi(['*' => $antwort]);
+
+        $e = $this->fange($methode);
+
+        $this->assertInstanceOf(ConsentLawUnavailableException::class, $e);
+        $this->assertCount(3, $this->anfragen);
+        $this->assertOhneToken($e);
+    }
+
+    // AK8 – 401, 403 und 429 nie wiederholen, auch wenn retries gesetzt ist
+    #[DataProvider('nieWiederholt')]
+    public function test_401_403_und_429_werden_nie_wiederholt(string $methode, int $status): void
+    {
+        $this->konfig('http.retries', 2);
+        $this->konfig('http.retry_delay', 0);
+        $this->verwaltungsApi(['*' => $status]);
+
+        $e = $this->fange($methode);
+
+        $this->assertInstanceOf(
+            $status === 429 ? ConsentLawUnavailableException::class : VerwaltungZugriffVerweigertException::class,
+            $e,
+        );
+        $this->assertCount(1, $this->anfragen);
+    }
+
+    // AK9 – 403-Meldung nennt alle möglichen Gründe laut Vertrag, ohne Token
+    #[DataProvider('verboten')]
+    public function test_403_meldung_nennt_sperre_domain_und_tarif(string $methode, int $status): void
+    {
+        $this->verwaltungsApi(['*' => $status]);
+
+        $e = $this->fange($methode);
+
+        $this->assertInstanceOf(VerwaltungZugriffVerweigertException::class, $e);
+        // URL herausnehmen: Pfade wie /verwaltung/domains würden „domain“ sonst schon erfüllen.
+        $meldung = mb_strtolower((string) preg_replace('~https?://\S+~', '', $e->getMessage()));
+        $this->assertStringContainsString('verwaltung:lesen', $meldung);
+
+        foreach (['gesperrt', 'domain', 'tarif'] as $stichwort) {
+            $this->assertStringContainsString($stichwort, $meldung, "Meldung nennt '{$stichwort}' nicht: {$e->getMessage()}");
+        }
+
         $this->assertOhneToken($e);
     }
 }
