@@ -1,4 +1,4 @@
-Stand: Spec 62075de, Plan; nächster Schritt test-writer T1
+Stand: T1 grün (2cb9c35), T2 README; nächster Schritt Review, abschliessen
 Bestehende Tests: tests/AppTestCase.php (Http-Fake-Helfer), tests/TokenSchutzTest.php, tests/SetupTest.php (Domain-Token unverändert)
 
 ## Gehört in ein Paket für alle?
@@ -9,8 +9,8 @@ Bestehende Tests: tests/AppTestCase.php (Http-Fake-Helfer), tests/TokenSchutzTes
 - Entscheidung: als Option mit sicherem Standard im Paket bauen, Minor-Version (Joerg-Freigabe Telegram 375, Task #3967).
 
 ## Aufgaben
-- [ ] T1 (AK1–AK6) [senior] Port `Verwaltung` + `HttpVerwaltung` + Datenobjekte + `FakeVerwaltung` + Config + Provider-Bindung — Tests: tests/VerwaltungLesenTest.php, tests/VerwaltungFehlerTest.php, tests/VerwaltungTokenTest.php, tests/VerwaltungFakeTest.php
-- [ ] T2 (AK7) selbst: README Abschnitt „Verwaltung“, Changelog 1.9.0
+- [x] T1 (AK1–AK6) [senior] Port `Verwaltung` + `HttpVerwaltung` + Datenobjekte + `FakeVerwaltung` + Config + Provider-Bindung — Tests: tests/VerwaltungLesenTest.php, tests/VerwaltungFehlerTest.php, tests/VerwaltungTokenTest.php, tests/VerwaltungFakeTest.php
+- [x] T2 (AK7) selbst: README Abschnitt „Verwaltung“, Changelog 1.9.0
 
 ## Annahmen
 - Kein Cache/Fallback (Verwaltung zeigt aktuellen Stand).

@@ -360,6 +360,89 @@ Event::listen(\ITHilbert\ConsentLaw\Events\RechtstextNichtLieferbar::class, func
 });
 ```
 
+## Verwaltung (optional, nur lesend)
+
+Für eigene Apps eines consentLaw-Kontos (z. B. eine Kanzlei-Übersicht): alle Domains des Kontos
+und je Domain alle Rechtstexte mit Versionen und Status (`online`, `entwurf`, `backup`).
+Stufe 1 ist **nur lesend**; Speichern und Online-Stellen gibt es nicht.
+
+Ohne `CONSENTLAW_VERWALTUNG_TOKEN` ist der Teil aus: keine Route, kein Abruf. Bestehende Apps
+merken nichts davon.
+
+### Einrichtung
+
+1. Token in consentLaw erzeugen (nur auf dem consentLaw-Server, Shell):
+   ```bash
+   php artisan consentlaw:verwaltung-token <e-mail-des-kontos> --name=meine-app
+   ```
+   Der Token trägt nur die Fähigkeit `verwaltung:lesen` und wird genau einmal angezeigt.
+2. In die `.env` der App (nie committen):
+   ```dotenv
+   CONSENTLAW_VERWALTUNG_TOKEN=<id>|<zeichen>
+   # optional, ohne Wert gilt CONSENTLAW_URL
+   CONSENTLAW_VERWALTUNG_URL=https://www.consentlaw.eu
+   ```
+   Der Verwaltungs-Token ist **getrennt** vom Domain-Token `CONSENTLAW_TOKEN`: Keiner der beiden
+   wird für den anderen Zweck gesendet. Der Verwaltungs-Token steht nur im Header
+   `Authorization: Bearer …`, nie in URL, Log oder Fehlermeldung.
+
+### Nutzung
+
+```php
+use ITHilbert\ConsentLaw\Verwaltung\Verwaltung;
+
+$verwaltung = app(Verwaltung::class);
+
+foreach ($verwaltung->domains() as $domain) {          // list<VerwaltungDomain>
+    // $domain->id, ->domain, ->name (?), ->rechtsrahmen (?)
+}
+
+$texte = $verwaltung->rechtstexte(12);                   // ['impressum' => list<RechtstextVersion>, …]
+foreach ($texte['impressum'] as $v) {
+    // $v->versionId, ->typ, ->status (RechtstextStatus::Online|Entwurf|Backup), ->versionsbezeichnung (?)
+}
+
+$inhalt = $verwaltung->version(12, 'impressum', $v->versionId); // RechtstextVersionInhalt, ->inhalt = HTML
+```
+
+Es gibt **keinen Cache und keinen Fallback**: Jeder Aufruf fragt consentLaw, damit die Verwaltung
+den aktuellen Stand zeigt. Den HTML-Inhalt nur in einer vertrauenswürdigen Umgebung (eigene
+Verwaltungsoberfläche) ausgeben.
+
+### Fehler
+
+| Fall | Exception |
+|---|---|
+| kein Verwaltungs-Token | `MissingTokenException` (keine Anfrage) |
+| 401 / 403 (Token ungültig, ohne `verwaltung:lesen`, fremde Domain, Konto gesperrt) | `VerwaltungZugriffVerweigertException` (`->status`) |
+| 404 (Domain, Typ oder Version unbekannt) | `ConsentLawResponseException` (`->status === 404`) |
+| nicht erreichbar, 429, 5xx | `ConsentLawUnavailableException` |
+| Antwort ohne erwartete Felder, unbekannter Status | `ConsentLawResponseException` |
+
+Alle erben von `ConsentLawException`.
+
+### Tests in der App (Fake)
+
+```php
+use ITHilbert\ConsentLaw\Verwaltung\{FakeVerwaltung, Verwaltung, VerwaltungDomain,
+    RechtstextVersion, RechtstextVersionInhalt, RechtstextStatus};
+
+$this->app->instance(Verwaltung::class, new FakeVerwaltung(
+    domains: [new VerwaltungDomain(id: 12, domain: 'https://kanzlei.test', name: null, rechtsrahmen: 'DE')],
+    rechtstexte: [12 => ['impressum' => [
+        new RechtstextVersion(versionId: 'v1', typ: 'impressum', status: RechtstextStatus::Online, versionsbezeichnung: 'Version 1'),
+    ]]],
+    inhalte: [12 => [
+        new RechtstextVersionInhalt(versionId: 'v1', typ: 'impressum', status: RechtstextStatus::Online,
+            versionsbezeichnung: 'Version 1', inhalt: '<h1>Impressum</h1>'),
+    ]],
+));
+```
+
+Das Fake stellt keine HTTP-Anfrage; unbekannte Domain oder Version → `ConsentLawResponseException` mit Status 404.
+
+API-Vertrag: consentLaw `.project/doku/07_API-Definitionen.md`, Abschnitt 9 (`/api/v1/verwaltung`).
+
 ## Konfiguration
 
 | ENV | Standard | Bedeutung |
@@ -376,6 +459,8 @@ Event::listen(\ITHilbert\ConsentLaw\Events\RechtstextNichtLieferbar::class, func
 | `APP_TEST` | `false` | Zentraler Hilfen-Schalter: „Neu laden“-Button (wirkt in jeder Umgebung, auch Production) |
 | `CONSENTLAW_LOCALE` | App-Locale | Sprache der Inhalte |
 | `CONSENTLAW_BANNER_ENABLED` | `true` | Consent-Banner und Link „Cookie-Einstellungen“ (siehe „Consent-Banner“) |
+| `CONSENTLAW_VERWALTUNG_TOKEN` | – | Token der Verwaltung (`verwaltung:lesen`), ohne Wert ist die Verwaltung aus (siehe „Verwaltung“) |
+| `CONSENTLAW_VERWALTUNG_URL` | `CONSENTLAW_URL` | Basis-URL für die Verwaltung |
 
 Kanäle, Empfänger und Drosselung der Störungsmeldungen stehen in den `ALERTS_*`-Variablen
 von `ithilbert/alerts`.
@@ -614,6 +699,10 @@ darf nicht werfen) – dann räumt er nach einem Token-Wechsel die Einträge fr�
 Tokens auf; ohne das Interface funktioniert er unverändert, es wird nur nicht aufgeräumt.
 
 ## Changelog
+
+### 1.9.0 (2026-12-16)
+
+- **Neu:** Verwaltung, nur lesend: `Verwaltung::domains()`, `rechtstexte()`, `version()` mit eigenem Token `CONSENTLAW_VERWALTUNG_TOKEN`, dazu `FakeVerwaltung` für Tests; ohne Token aus, für bestehende Apps unverändert (#3967).
 
 ### 1.8.1 (2026-12-15)
 
