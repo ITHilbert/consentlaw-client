@@ -25,6 +25,8 @@ use ITHilbert\ConsentLaw\Support\ContentResolver;
 use ITHilbert\ConsentLaw\Support\FileFallbackStore;
 use ITHilbert\ConsentLaw\Support\HttpTransport;
 use ITHilbert\ConsentLaw\Support\Token;
+use ITHilbert\ConsentLaw\Verwaltung\HttpVerwaltung;
+use ITHilbert\ConsentLaw\Verwaltung\Verwaltung;
 
 class ConsentLawServiceProvider extends ServiceProvider
 {
@@ -80,6 +82,24 @@ class ConsentLawServiceProvider extends ServiceProvider
                 fallback: $app->make(FallbackStore::class),
                 token: Token::aus($config['token'] ?? null),
                 locale: $config['locale'] ?? null,
+            );
+        });
+
+        // Kein Singleton: Config und HTTP-Client werden bei jedem Auflösen frisch gelesen.
+        $this->app->bind(Verwaltung::class, function ($app): Verwaltung {
+            $config = $app['config']->get('consentlaw');
+            // ?? : ältere, bereits veröffentlichte Configs kennen die Gruppe noch nicht.
+            $verwaltung = $config['verwaltung'] ?? [];
+            $baseUrl = $verwaltung['base_url'] ?? null;
+
+            return new HttpVerwaltung(
+                http: $app->make(HttpFactory::class),
+                baseUrl: is_string($baseUrl) && trim($baseUrl) !== '' ? trim($baseUrl) : (string) $config['base_url'],
+                token: Token::aus($verwaltung['token'] ?? null),
+                timeout: (int) ($config['http']['timeout'] ?? 5),
+                connectTimeout: (int) ($config['http']['connect_timeout'] ?? 3),
+                retries: (int) ($config['http']['retries'] ?? 0),
+                retryDelay: (int) ($config['http']['retry_delay'] ?? 0),
             );
         });
     }

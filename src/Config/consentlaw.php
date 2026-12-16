@@ -17,6 +17,20 @@ return [
 
     /*
     |---------------------------------------------------------------------------
+    | Verwaltung (optional, ohne Token AUS)
+    |---------------------------------------------------------------------------
+    | Lesender Zugriff auf alle Domains und Rechtstext-Versionen des Kontos über
+    | ITHilbert\ConsentLaw\Verwaltung\Verwaltung. Eigener Token (Fähigkeit
+    | verwaltung:lesen), getrennt vom Domain-Token oben; erzeugt in consentLaw per
+    | `php artisan consentlaw:verwaltung-token <e-mail>`. base_url null = base_url oben.
+    */
+    'verwaltung' => [
+        'token' => env('CONSENTLAW_VERWALTUNG_TOKEN'),
+        'base_url' => env('CONSENTLAW_VERWALTUNG_URL'),
+    ],
+
+    /*
+    |---------------------------------------------------------------------------
     | HTTP
     |---------------------------------------------------------------------------
     | Timeouts bewusst knapp: Ist consentLaw langsam, darf die Kundenseite nicht
