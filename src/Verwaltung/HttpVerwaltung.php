@@ -116,9 +116,12 @@ final readonly class HttpVerwaltung implements Verwaltung
         $status = $response->status();
 
         if ($status === 401 || $status === 403) {
+            $grund = $status === 401
+                ? 'Token ungültig, widerrufen oder nicht gesetzt.'
+                : 'Token ohne Fähigkeit verwaltung:lesen, Konto gesperrt, fremde Domain oder Rechtstext-Typ außerhalb des Tarifs.';
+
             throw new VerwaltungZugriffVerweigertException(
-                "consentLaw-Verwaltung verweigert den Zugriff (Status {$status}, {$anzeigeUrl}): "
-                .'Token ungültig oder ohne Fähigkeit verwaltung:lesen.',
+                "consentLaw-Verwaltung verweigert den Zugriff (Status {$status}, {$anzeigeUrl}): {$grund}",
                 $status,
             );
         }

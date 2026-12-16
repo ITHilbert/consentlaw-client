@@ -700,6 +700,10 @@ Tokens auf; ohne das Interface funktioniert er unverändert, es wird nur nicht a
 
 ## Changelog
 
+### 1.9.1 (2026-12-16)
+
+- **Fix:** Meldung der Verwaltung bei 401/403 nennt alle möglichen Gründe (Konto gesperrt, fremde Domain, Tarif); Wiederholung bei Störungen ist getestet (#3999).
+
 ### 1.9.0 (2026-12-16)
 
 - **Neu:** Verwaltung, nur lesend: `Verwaltung::domains()`, `rechtstexte()`, `version()` mit eigenem Token `CONSENTLAW_VERWALTUNG_TOKEN`, dazu `FakeVerwaltung` für Tests; ohne Token aus, für bestehende Apps unverändert (#3967).
