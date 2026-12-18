@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ITHilbert\ConsentLaw\Verwaltung;
 
+use Carbon\CarbonImmutable;
+use InvalidArgumentException;
 use ITHilbert\ConsentLaw\Exceptions\ConsentLawResponseException;
 
 /**
@@ -46,6 +48,30 @@ final class ApiFelder
         }
 
         return $wert;
+    }
+
+    /** Optionales Datum (ISO 8601): fehlt es oder ist es null, gilt null. @param  array<mixed>  $daten */
+    public static function datumOderNull(array $daten, string $feld): ?CarbonImmutable
+    {
+        $wert = self::textOderNull($daten, $feld);
+
+        if ($wert === null) {
+            return null;
+        }
+
+        foreach (['Y-m-d\\TH:i:sP', 'Y-m-d\\TH:i:s.uP'] as $format) {
+            try {
+                $datum = CarbonImmutable::createFromFormat($format, $wert);
+            } catch (InvalidArgumentException) {
+                continue;
+            }
+
+            if ($datum instanceof CarbonImmutable) {
+                return $datum;
+            }
+        }
+
+        throw self::fehler($feld);
     }
 
     /** @param  array<mixed>  $daten */

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ITHilbert\ConsentLaw\Verwaltung;
 
+use Carbon\CarbonImmutable;
+
 /** Eine Version eines Rechtstexts mit Inhalt (HTML, unverändert aus consentLaw). */
 final readonly class RechtstextVersionInhalt
 {
@@ -13,6 +15,9 @@ final readonly class RechtstextVersionInhalt
         public RechtstextStatus $status,
         public ?string $versionsbezeichnung,
         public string $inhalt,
+        public ?CarbonImmutable $erstelltAm = null,
+        public ?CarbonImmutable $geaendertAm = null,
+        public ?CarbonImmutable $onlineSeit = null,
     ) {}
 
     /** @param  array<mixed>  $daten */
@@ -24,6 +29,9 @@ final readonly class RechtstextVersionInhalt
             status: RechtstextStatus::ausApi(ApiFelder::pflicht($daten, 'status')),
             versionsbezeichnung: ApiFelder::textOderNull($daten, 'versionsbezeichnung'),
             inhalt: ApiFelder::text($daten, 'inhalt'),
+            erstelltAm: ApiFelder::datumOderNull($daten, 'erstellt_am'),
+            geaendertAm: ApiFelder::datumOderNull($daten, 'geaendert_am'),
+            onlineSeit: ApiFelder::datumOderNull($daten, 'online_seit'),
         );
     }
 }
