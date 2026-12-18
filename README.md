@@ -400,13 +400,16 @@ foreach ($verwaltung->domains() as $domain) {          // list<VerwaltungDomain>
 $texte = $verwaltung->rechtstexte(12);                   // ['impressum' => list<RechtstextVersion>, …]
 foreach ($texte['impressum'] as $v) {
     // $v->versionId, ->typ, ->status (RechtstextStatus::Online|Entwurf|Backup), ->versionsbezeichnung (?)
+    // $v->erstelltAm, ->geaendertAm, ->onlineSeit (?CarbonImmutable)
 }
 
 $inhalt = $verwaltung->version(12, 'impressum', $v->versionId); // RechtstextVersionInhalt, ->inhalt = HTML
 ```
 
 Es gibt **keinen Cache und keinen Fallback**: Jeder Aufruf fragt consentLaw, damit die Verwaltung
-den aktuellen Stand zeigt. Den HTML-Inhalt nur in einer vertrauenswürdigen Umgebung (eigene
+den aktuellen Stand zeigt. Die Datumsfelder (`erstelltAm`, `geaendertAm`, `onlineSeit`) liefert
+consentLaw ab dem Stand von consentLaw #4295; bei älteren Ständen und bei Versionen, die nie online
+waren, sind sie `null`. Den HTML-Inhalt nur in einer vertrauenswürdigen Umgebung (eigene
 Verwaltungsoberfläche) ausgeben.
 
 ### Fehler
@@ -417,20 +420,22 @@ Verwaltungsoberfläche) ausgeben.
 | 401 / 403 (Token ungültig, ohne `verwaltung:lesen`, fremde Domain, Konto gesperrt) | `VerwaltungZugriffVerweigertException` (`->status`) |
 | 404 (Domain, Typ oder Version unbekannt) | `ConsentLawResponseException` (`->status === 404`) |
 | nicht erreichbar, 429, 5xx | `ConsentLawUnavailableException` |
-| Antwort ohne erwartete Felder, unbekannter Status | `ConsentLawResponseException` |
+| Antwort ohne erwartete Felder, unbekannter Status, Datumsfeld kein ISO-8601-Datum | `ConsentLawResponseException` |
 
 Alle erben von `ConsentLawException`.
 
 ### Tests in der App (Fake)
 
 ```php
+use Carbon\CarbonImmutable;
 use ITHilbert\ConsentLaw\Verwaltung\{FakeVerwaltung, Verwaltung, VerwaltungDomain,
     RechtstextVersion, RechtstextVersionInhalt, RechtstextStatus};
 
 $this->app->instance(Verwaltung::class, new FakeVerwaltung(
     domains: [new VerwaltungDomain(id: 12, domain: 'https://kanzlei.test', name: null, rechtsrahmen: 'DE')],
     rechtstexte: [12 => ['impressum' => [
-        new RechtstextVersion(versionId: 'v1', typ: 'impressum', status: RechtstextStatus::Online, versionsbezeichnung: 'Version 1'),
+        new RechtstextVersion(versionId: 'v1', typ: 'impressum', status: RechtstextStatus::Online, versionsbezeichnung: 'Version 1',
+            erstelltAm: CarbonImmutable::parse('2026-12-01 09:00'), onlineSeit: CarbonImmutable::parse('2026-12-02 08:00')),
     ]]],
     inhalte: [12 => [
         new RechtstextVersionInhalt(versionId: 'v1', typ: 'impressum', status: RechtstextStatus::Online,
@@ -699,6 +704,10 @@ darf nicht werfen) – dann räumt er nach einem Token-Wechsel die Einträge fr�
 Tokens auf; ohne das Interface funktioniert er unverändert, es wird nur nicht aufgeräumt.
 
 ## Changelog
+
+### 1.10.0 (2026-12-18)
+
+- **Neu:** Verwaltung liefert je Rechtstext-Version `erstelltAm`, `geaendertAm` und `onlineSeit` (`?CarbonImmutable`) aus `erstellt_am`, `geaendert_am`, `online_seit` (consentLaw #4295); fehlen die Felder (älterer consentLaw-Stand), sind sie `null`. Neue Konstruktor-Parameter am Ende mit Standard `null`, bestehende Aufrufe bleiben gültig (#4296).
 
 ### 1.9.1 (2026-12-16)
 
