@@ -131,6 +131,18 @@ final class VerwaltungOnlineStellenTest extends AppTestCase
         $this->assertStringNotContainsString(self::VERWALTUNGS_TOKEN, $anfrage->url(), 'Token nur im Header, nie in der URL.');
     }
 
+    // AK1 – Regel „POST …/online, ohne Body“
+    public function test_ak1_online_stellen_sendet_post_ohne_body(): void
+    {
+        $this->verwaltungsApi(['/online' => self::onlinePayload()]);
+
+        $this->onlineStellen();
+
+        $this->assertCount(1, $this->anfragen);
+        $this->assertSame('POST', $this->anfragen[0]->method());
+        $this->assertSame('', $this->anfragen[0]->body(), 'POST …/online wird ohne Body gesendet.');
+    }
+
     // AK1 – Typ und Version URL-kodiert
     public function test_typ_und_version_werden_url_kodiert(): void
     {
