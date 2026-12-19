@@ -126,7 +126,7 @@ final readonly class HttpVerwaltung implements Verwaltung
                 );
             }
 
-            $response = $methode === 'GET' ? $request->get($url) : $request->post($url);
+            $response = $methode === 'GET' ? $request->get($url) : $request->send('POST', $url);
         } catch (ConnectionException $e) {
             throw new ConsentLawUnavailableException(
                 "consentLaw-Verwaltung ist nicht erreichbar ({$anzeigeUrl}): ".TokenMaskierung::bereinige($e->getMessage(), $this->token)
