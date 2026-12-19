@@ -360,11 +360,12 @@ Event::listen(\ITHilbert\ConsentLaw\Events\RechtstextNichtLieferbar::class, func
 });
 ```
 
-## Verwaltung (optional, nur lesend)
+## Verwaltung (optional, lesen und online stellen)
 
 Für eigene Apps eines consentLaw-Kontos (z. B. eine Kanzlei-Übersicht): alle Domains des Kontos
-und je Domain alle Rechtstexte mit Versionen und Status (`online`, `entwurf`, `backup`).
-Stufe 1 ist **nur lesend**; Speichern und Online-Stellen gibt es nicht.
+und je Domain alle Rechtstexte mit Versionen und Status (`online`, `entwurf`, `backup`); dazu
+kann die App eine Entwurfsversion **online stellen** (ab 1.11.0). Speichern, Versionen anlegen und
+Backups wiederherstellen gibt es nicht.
 
 Ohne `CONSENTLAW_VERWALTUNG_TOKEN` ist der Teil aus: keine Route, kein Abruf. Bestehende Apps
 merken nichts davon.
@@ -375,7 +376,9 @@ merken nichts davon.
    ```bash
    php artisan consentlaw:verwaltung-token <e-mail-des-kontos> --name=meine-app
    ```
-   Der Token trägt nur die Fähigkeit `verwaltung:lesen` und wird genau einmal angezeigt.
+   Der Token trägt die Fähigkeit `verwaltung:lesen` und wird genau einmal angezeigt. Für
+   `onlineStellen()` braucht er zusätzlich die Fähigkeit `rechtstexte:veroeffentlichen`
+   (in consentLaw beim Erzeugen des Tokens vergeben).
 2. In die `.env` der App (nie committen):
    ```dotenv
    CONSENTLAW_VERWALTUNG_TOKEN=<id>|<zeichen>
@@ -406,6 +409,25 @@ foreach ($texte['impressum'] as $v) {
 $inhalt = $verwaltung->version(12, 'impressum', $v->versionId); // RechtstextVersionInhalt, ->inhalt = HTML
 ```
 
+#### Online stellen
+
+```php
+// erst nach Bestätigung durch einen Menschen aufrufen
+$ergebnis = $verwaltung->onlineStellen(12, 'impressum', $v->versionId); // OnlineGestellteVersion
+
+$ergebnis->version;               // RechtstextVersion, ->status = RechtstextStatus::Online, ->onlineSeit gesetzt
+if ($ergebnis->erbtGlobaleFassung()) {
+    $ergebnis->hinweis;           // Domain erbt für den Typ die globale Fassung: Version wird noch nicht ausgeliefert
+}
+```
+
+`POST …/domains/{domain}/rechtstexte/{typ}/{version}/online` (Fähigkeit `rechtstexte:veroeffentlichen`).
+Nur eine Version im Status `entwurf` lässt sich online stellen; die bisherige Online-Version und
+die übrigen Entwürfe desselben Typs werden `backup`. Das Paket stellt nie selbst etwas online, die
+Bestätigung liegt bei der App. Der POST wird **genau einmal** gesendet, auch bei
+`consentlaw.http.retries > 0`, 5xx oder Verbindungsfehler – im Zweifel mit `rechtstexte()` den
+Stand prüfen statt erneut senden.
+
 Es gibt **keinen Cache und keinen Fallback**: Jeder Aufruf fragt consentLaw, damit die Verwaltung
 den aktuellen Stand zeigt. Die Datumsfelder (`erstelltAm`, `geaendertAm`, `onlineSeit`) liefert
 consentLaw ab dem Stand von consentLaw #4295; bei älteren Ständen und bei Versionen, die nie online
@@ -417,7 +439,8 @@ Verwaltungsoberfläche) ausgeben.
 | Fall | Exception |
 |---|---|
 | kein Verwaltungs-Token | `MissingTokenException` (keine Anfrage) |
-| 401 / 403 (Token ungültig, ohne `verwaltung:lesen`, fremde Domain, Konto gesperrt) | `VerwaltungZugriffVerweigertException` (`->status`) |
+| 401 / 403 (Token ungültig, ohne `verwaltung:lesen` bzw. `rechtstexte:veroeffentlichen`, fremde Domain, Konto gesperrt) | `VerwaltungZugriffVerweigertException` (`->status`) |
+| 409 bei `onlineStellen()` (Version nicht `entwurf`, Rechtsrahmen nicht abgedeckt) | `VerwaltungKonfliktException` (`->status === 409`, `->grund` aus `message` der API, ohne Token, höchstens 300 Zeichen) |
 | 404 (Domain, Typ oder Version unbekannt) | `ConsentLawResponseException` (`->status === 404`) |
 | nicht erreichbar, 429, 5xx | `ConsentLawUnavailableException` |
 | Antwort ohne erwartete Felder, unbekannter Status, Datumsfeld kein ISO-8601-Datum | `ConsentLawResponseException` |
@@ -446,6 +469,19 @@ $this->app->instance(Verwaltung::class, new FakeVerwaltung(
 
 Das Fake stellt keine HTTP-Anfrage; unbekannte Domain oder Version → `ConsentLawResponseException` mit Status 404.
 
+`onlineStellen()` verhält sich im Fake wie consentLaw: Entwurf → `online` (`onlineSeit` = jetzt), die
+übrigen Versionen desselben Typs → `backup` (sichtbar in `rechtstexte()` und `version()`); Version
+nicht `entwurf` → `VerwaltungKonfliktException` ohne Änderung. `onlineGestellt()` liefert die
+erfolgreichen Aufrufe als Liste `['domainId', 'typ', 'versionId']`. Mit
+`globaleFassung: [12 => ['impressum']]` liefert das Ergebnis einen `hinweis`.
+
+```php
+$fake = new FakeVerwaltung(rechtstexte: [...], inhalte: [...], globaleFassung: [12 => ['impressum']]);
+$this->app->instance(Verwaltung::class, $fake);
+// … App stellt online …
+$this->assertSame([['domainId' => 12, 'typ' => 'impressum', 'versionId' => 'v2']], $fake->onlineGestellt());
+```
+
 API-Vertrag: consentLaw `.project/doku/07_API-Definitionen.md`, Abschnitt 9 (`/api/v1/verwaltung`).
 
 ## Konfiguration
@@ -464,7 +500,7 @@ API-Vertrag: consentLaw `.project/doku/07_API-Definitionen.md`, Abschnitt 9 (`/a
 | `APP_TEST` | `false` | Zentraler Hilfen-Schalter: „Neu laden“-Button (wirkt in jeder Umgebung, auch Production) |
 | `CONSENTLAW_LOCALE` | App-Locale | Sprache der Inhalte |
 | `CONSENTLAW_BANNER_ENABLED` | `true` | Consent-Banner und Link „Cookie-Einstellungen“ (siehe „Consent-Banner“) |
-| `CONSENTLAW_VERWALTUNG_TOKEN` | – | Token der Verwaltung (`verwaltung:lesen`), ohne Wert ist die Verwaltung aus (siehe „Verwaltung“) |
+| `CONSENTLAW_VERWALTUNG_TOKEN` | – | Token der Verwaltung (`verwaltung:lesen`, für `onlineStellen()` zusätzlich `rechtstexte:veroeffentlichen`), ohne Wert ist die Verwaltung aus (siehe „Verwaltung“) |
 | `CONSENTLAW_VERWALTUNG_URL` | `CONSENTLAW_URL` | Basis-URL für die Verwaltung |
 
 Kanäle, Empfänger und Drosselung der Störungsmeldungen stehen in den `ALERTS_*`-Variablen
@@ -704,6 +740,10 @@ darf nicht werfen) – dann räumt er nach einem Token-Wechsel die Einträge fr�
 Tokens auf; ohne das Interface funktioniert er unverändert, es wird nur nicht aufgeräumt.
 
 ## Changelog
+
+### 1.11.0 (2026-12-19)
+
+- **Neu:** Verwaltung kann eine Entwurfsversion online stellen: `Verwaltung::onlineStellen()` liefert `OnlineGestellteVersion` (`version`, `hinweis`, `erbtGlobaleFassung()`); 409 → neue `VerwaltungKonfliktException` (`status`, `grund`). Der Token braucht dafür `rechtstexte:veroeffentlichen` (consentLaw #4362). Der POST wird nie wiederholt. `FakeVerwaltung` bildet das Online-Stellen nach (`onlineGestellt()`, Parameter `globaleFassung`). Eigene Implementierungen des Interfaces `Verwaltung` müssen `onlineStellen()` ergänzen (#4363).
 
 ### 1.10.0 (2026-12-18)
 
