@@ -33,7 +33,7 @@ Eigene Apps eines consentLaw-Kontos (erster Nutzer: app-kanzlei) zeigen je Domai
 - **AK7 — Doku:** Die README hat einen Abschnitt „Verwaltung“ mit Einrichtung (Token-Erzeugung in consentLaw per `php artisan consentlaw:verwaltung-token <e-mail>`, `.env`-Werte), Nutzung, Fehlern und Fake; Changelog nennt die Version.
 
 ## Nicht-Ziele
-- Schreibende Funktionen (speichern, online stellen, AVV erzeugen) – erst nach neuer Freigabe.
+- Schreibende Funktionen (speichern, AVV erzeugen) – erst nach neuer Freigabe; Online-Stellen: [online-stellen](online-stellen.md) (#4363).
 - Oberfläche, Routen, Blade-Komponenten für die Verwaltung; Cache und Fallback; Versionsvergleich (Diff) im Paket.
 
 ## Offene Punkte
