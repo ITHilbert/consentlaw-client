@@ -7,10 +7,12 @@ namespace ITHilbert\ConsentLaw\Verwaltung;
 use ITHilbert\ConsentLaw\Exceptions\ConsentLawResponseException;
 use ITHilbert\ConsentLaw\Exceptions\ConsentLawUnavailableException;
 use ITHilbert\ConsentLaw\Exceptions\MissingTokenException;
+use ITHilbert\ConsentLaw\Exceptions\VerwaltungKonfliktException;
 use ITHilbert\ConsentLaw\Exceptions\VerwaltungZugriffVerweigertException;
 
 /**
- * Lesender Zugriff auf die Verwaltung eines consentLaw-Kontos (Domains, Rechtstext-Versionen).
+ * Zugriff auf die Verwaltung eines consentLaw-Kontos: Domains und Rechtstext-Versionen lesen,
+ * eine Entwurfsversion online stellen.
  *
  * Kein Cache, kein Fallback: Jeder Aufruf zeigt den aktuellen Stand, Fehler kommen als Exception.
  */
@@ -36,4 +38,12 @@ interface Verwaltung
      * @throws MissingTokenException|VerwaltungZugriffVerweigertException|ConsentLawResponseException|ConsentLawUnavailableException
      */
     public function version(int $domainId, string $typ, string $versionId): RechtstextVersionInhalt;
+
+    /**
+     * Stellt eine Entwurfsversion online (bisherige Online-Version und übrige Entwürfe des Typs
+     * werden `backup`). Nur auf ausdrücklichen Aufruf der App; der POST wird nie wiederholt.
+     *
+     * @throws MissingTokenException|VerwaltungZugriffVerweigertException|VerwaltungKonfliktException|ConsentLawResponseException|ConsentLawUnavailableException
+     */
+    public function onlineStellen(int $domainId, string $typ, string $versionId): OnlineGestellteVersion;
 }
